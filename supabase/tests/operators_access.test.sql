@@ -49,6 +49,16 @@ values
   ('00000000-0000-4000-d400-000000000002', '00000000-0000-4000-d200-000000000003',
    '00000000-0000-4000-d100-000000000001', 'purchase', 1290, 12, 100, current_setting('test.off_id')::uuid);
 
+-- cash-closing: one row in each cash table (app.cash_entities has the seed's rows).
+insert into app.cash_days (day, fund_cents, created_by, updated_by)
+values (date '2026-01-01', 100, current_setting('test.off_id')::uuid, current_setting('test.off_id')::uuid);
+insert into app.cash_expenses (id, day, description, amount_cents, created_by, updated_by)
+values ('00000000-0000-4000-a500-000000000001', date '2026-01-01', 'Spesa Cassa', 100, current_setting('test.off_id')::uuid, current_setting('test.off_id')::uuid);
+insert into app.cash_audit (day, field, after_value, operator_id)
+values (date '2026-01-01', 'fund', '100', current_setting('test.off_id')::uuid);
+insert into app.cash_operations (operation_id, kind, target, operator_id)
+values ('00000000-0000-4000-a500-000000000002', 'set_day_value', '2026-01-01:fund', current_setting('test.off_id')::uuid);
+
 -- The history of the deactivated operator, as 'count:sum of points' (read as postgres).
 create function pg_temp.off_history()
 returns text

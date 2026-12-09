@@ -133,3 +133,17 @@ select
   'ca000000-0000-4000-8000-000000000001'::uuid, '04AABBCCDDEE01',
   'c0000000-0000-4000-8000-000000000003'::uuid, admin.id
 from (select id from app.operators where name = 'Admin Prova') as admin;
+
+-- Fake cash entities (cash-closing): invented suppliers and people of the bar. The real names
+-- of the sheet go only into the production database (SPEC-cash-closing point 5). Same created_at:
+-- the columns of the export follow the id, in the order below. Tests never modify these rows.
+insert into app.cash_entities (id, kind, name, created_by, updated_by)
+select fake.id, fake.kind, fake.name, admin.id, admin.id
+from (values
+  ('ce000000-0000-4000-8000-000000000001'::uuid, 'supplier', 'Forno Prova'),
+  ('ce000000-0000-4000-8000-000000000002'::uuid, 'supplier', 'Caseificio Prova'),
+  ('ce000000-0000-4000-8000-000000000003'::uuid, 'supplier', 'Bibite Prova'),
+  ('ce000000-0000-4000-8000-000000000004'::uuid, 'person', 'Barista Uno'),
+  ('ce000000-0000-4000-8000-000000000005'::uuid, 'person', 'Barista Due')
+) as fake (id, kind, name)
+cross join (select id from app.operators where name = 'Admin Prova') as admin;
