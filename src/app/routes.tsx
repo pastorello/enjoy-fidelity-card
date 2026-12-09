@@ -1,6 +1,9 @@
 import type { RouteObject } from 'react-router';
 import { AssociateCardPage } from '../features/cards/AssociateCardPage';
 import { InactiveCardPage } from '../features/cards/InactiveCardPage';
+import { CashDayPage } from '../features/cash-closing/CashDayPage';
+import { CashEntitiesPage } from '../features/cash-closing/CashEntitiesPage';
+import { CashMonthPage } from '../features/cash-closing/CashMonthPage';
 import { EditCustomerPage } from '../features/customers/EditCustomerPage';
 import { CustomerPage } from '../features/customers/CustomerPage';
 import { HomePage } from '../features/customers/HomePage';
@@ -73,6 +76,11 @@ export const routes: RouteObject[] = [
               { path: 'impostazioni/operatori', Component: OperatorsPage },
               // An operator's own till PIN, from the phone; a device goes to / (SPEC-tablet-kiosk, 7).
               { path: 'impostazioni/pin', Component: PinSettingsPage },
+              // Chiusura cassa (SPEC-cash-closing): every operator, same rights.
+              { path: 'cassa-giorno', Component: CashDayPage },
+              { path: 'cassa-giorno/:data', Component: CashDayPage },
+              { path: 'cassa-mese/:mese', Component: CashMonthPage },
+              { path: 'impostazioni/voci-cassa', Component: CashEntitiesPage },
             ],
           },
         ],

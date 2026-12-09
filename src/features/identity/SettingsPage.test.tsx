@@ -81,12 +81,15 @@ describe('settings page', () => {
     const account = await screen.findByRole('region', { name: 'Account' });
     const points = screen.getByRole('region', { name: 'PUNTI' });
     const accountSection = screen.getByRole('region', { name: 'ACCOUNT' });
+    const management = screen.getByRole('region', { name: 'GESTIONE' });
     const note = screen.getByText(/li gestiscono gli amministratori\.$/);
-    // account box · PUNTI (settings) · ACCOUNT (identity-password) · final note (settings)
+    // account box · PUNTI (settings) · ACCOUNT (identity-password) · GESTIONE with only
+    // "Fornitori e persone" (cash-closing) · final note (settings)
     expect(Array.from(screen.getByRole('main').children)).toEqual([
       account,
       points,
       accountSection,
+      management,
       note,
     ]);
   });
@@ -206,8 +209,14 @@ describe('settings page on the till tablet', () => {
     openOnTablet('operator');
     const account = await screen.findByRole('region', { name: 'Account' });
     const points = screen.getByRole('region', { name: 'PUNTI' });
+    const management = screen.getByRole('region', { name: 'GESTIONE' });
     const note = screen.getByText(/li gestiscono gli amministratori\.$/);
-    expect(Array.from(screen.getByRole('main').children)).toEqual([account, points, note]);
+    expect(Array.from(screen.getByRole('main').children)).toEqual([
+      account,
+      points,
+      management,
+      note,
+    ]);
   });
 
   it('"Esci" ends the turn and opens /cassa, the tablet stays signed in', async () => {

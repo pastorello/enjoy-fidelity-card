@@ -78,7 +78,8 @@ describe('RequireAuth', () => {
       await screen.findByRole('heading', { level: 1, name: 'Enjoy Card' });
       await act(() => router.navigate('/impostazioni'));
       expect(await screen.findByRole('region', { name: 'PUNTI' })).toBeInTheDocument();
-      expect(screen.queryByRole('region', { name: 'GESTIONE' })).not.toBeInTheDocument();
+      // An operator's GESTIONE has only "Fornitori e persone" (cash-closing).
+      expect(screen.queryByRole('link', { name: /Catalogo premi/ })).not.toBeInTheDocument();
     });
 
     it('reads the identity once per route change', async () => {
