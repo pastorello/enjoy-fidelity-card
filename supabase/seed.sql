@@ -147,3 +147,19 @@ from (values
   ('ce000000-0000-4000-8000-000000000005'::uuid, 'person', 'Barista Due')
 ) as fake (id, kind, name)
 cross join (select id from app.operators where name = 'Admin Prova') as admin;
+
+-- One fake closing far in the past (1970, a day no test writes), so every cash table has a row:
+-- the access tests read 0 rows as "hidden", never as "empty" (tests/integration/tablet-kiosk.test.ts).
+insert into app.cash_days (day, fund_cents, created_by, updated_by)
+select date '1970-01-01', 10000, admin.id, admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;
+insert into app.cash_expenses (id, day, entity_id, amount_cents, created_by, updated_by)
+select 'ce100000-0000-4000-8000-000000000001'::uuid, date '1970-01-01',
+  'ce000000-0000-4000-8000-000000000001'::uuid, 500, admin.id, admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;
+insert into app.cash_audit (day, field, after_value, operator_id)
+select date '1970-01-01', 'fund', '10000', admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;
+insert into app.cash_operations (operation_id, kind, target, operator_id)
+select 'ce200000-0000-4000-8000-000000000001'::uuid, 'set_day_value', '1970-01-01:fund', admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;

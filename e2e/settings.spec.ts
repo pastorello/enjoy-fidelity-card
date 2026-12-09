@@ -162,13 +162,15 @@ test('an operator sees the ratio in force, read-only, and the final note last', 
 }) => {
   await openSettingsAs(page, seedAccounts.operator.email);
 
-  // Wireframe "Impostazioni operatore": account box, PUNTI, ACCOUNT, final note.
+  // Wireframe "Impostazioni operatore": account box, PUNTI, ACCOUNT, final note; GESTIONE with only
+  // "Fornitori e persone" since cash-closing.
   const sections = page.locator('main > section');
   await expect(sections.first()).toHaveAccessibleName('Account');
   await expect(sections.first()).toContainText(seedAccounts.operator.name);
   await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText([
     'PUNTI',
     'ACCOUNT',
+    'GESTIONE',
   ]);
 
   const points = page.getByRole('region', { name: 'PUNTI', exact: true });

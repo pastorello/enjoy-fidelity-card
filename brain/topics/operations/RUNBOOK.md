@@ -448,6 +448,18 @@ di 5 chiamate **sotto 500 ms**. Prima misura (2026-11-23, Mac di sviluppo, stack
 apre qualcosa con la card vuota diventa una trappola al §4. Quando tutti i passi sono ok, annotarlo in
 `tasks/customers-v2/plan.md`, tabella dei criteri.
 
+### Rilascio di `cash-closing` (Chiusura cassa)
+
+1. Dopo il merge in `main`: `npx supabase db push` di `*_cash_closing.sql` sullo staging, prova sull'anteprima,
+   poi in produzione. La migrazione aggiunge solo tabelle e funzioni (niente da cancellare o convertire).
+2. In produzione, da un account del bar: Impostazioni → GESTIONE → "Fornitori e persone", inserire le voci
+   reali **nell'ordine delle colonne del foglio** (prima i fornitori, poi le persone): l'export segue l'ordine
+   di inserimento. I nomi reali non vanno mai nel repo né nel seed.
+3. Prova a mano: chiusura di oggi con i numeri del criterio di successo della spec (Totale uscite 51,00,
+   Totale positivo 2.087,30), correzione di un importo e storico, CSV del mese aperto in Excel.
+4. In locale i test usano giorni del passato tutti loro (integrazione 2001–2025, E2E 1980–1999, seed
+   1970-01-01) e li cancellano alla fine: non scrivono mai la chiusura di oggi.
+
 ## 2. Controllo di salute
 
 `npm run typecheck && npm run lint && npm run format:check && npm test` e, con Supabase acceso,
@@ -717,3 +729,6 @@ apre qualcosa con la card vuota diventa una trappola al §4. Quando tutti i pass
     su iPhone e con l'NFC spento la pagina «Card non attiva» mostra la nota «Per riformattare la card serve un
     telefono Android…» al posto del pulsante. La card si svuota e si verifica **prima** di `release_card`; se `release_card` non
     risponde, «Riprova» rimanda lo **stesso** `operation_id` senza riscrivere la card.
+67. `customers_v2_plan.test.sql` (piano con `customers_home_order_idx`) può fallire dopo molte esecuzioni
+    degli E2E e dell'integrazione senza `db:reset` (tanti clienti di prova cambiano il piano scelto): con
+    `npm run db:reset` torna verde. Visto il 2026-12-09 sul ramo `feat/cash-closing`, non legato al modulo.

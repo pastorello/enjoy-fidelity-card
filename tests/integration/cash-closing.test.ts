@@ -174,7 +174,9 @@ describe('an operator (not an admin)', () => {
 describe('a caller who is not signed in', () => {
   it('has no grant at all (pgTAP covers a signed-in user without an operator profile)', async () => {
     current.client = memoryClient(local.url, local.publishableKey);
-    await expect(service.getDay(DAY)).rejects.toThrow();
+    await expect(service.getDay(DAY)).rejects.toThrow(
+      'The server answered with a fault (misconfigured)',
+    );
     await expect(service.setDayValue(randomUUID(), DAY, 'fund', 1)).rejects.toThrow(
       'The server answered with a fault (misconfigured)',
     );

@@ -356,7 +356,9 @@ select throws_ok($$select app.get_cash_month(null)$$, '22023', null, 'a month is
 -- Nothing else ----------------------------------------------------------------------------------
 reset role;
 select is(
-  (select count(*)::int from app.cash_operations),
+  (select count(*)::int from app.cash_operations c
+   join app.operators o on o.id = c.operator_id
+   where o.name in ('Admin Chiusura', 'Operatore Chiusura')),
   10,
   'every applied operation is recorded once'
 );

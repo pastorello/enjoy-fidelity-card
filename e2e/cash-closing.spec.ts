@@ -153,7 +153,7 @@ test('an operator adds a supplier and deactivates it: it leaves + Spesa', async 
 
   await page.goto('/impostazioni/voci-cassa');
   await suppliers.getByRole('button', { name: new RegExp(`^${ENTITY}`) }).click();
-  await page.getByRole('button', { name: 'Disattiva' }).click();
+  await page.getByRole('button', { name: 'Disattiva', exact: true }).click();
   await expect(
     suppliers.getByRole('button', { name: new RegExp(`^${ENTITY}.*Disattivata`) }),
   ).toBeVisible();
