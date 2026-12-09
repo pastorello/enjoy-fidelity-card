@@ -18,10 +18,11 @@ revisione incrociata: `docs/specs/`.
 | `tablet-kiosk` | Account di dispositivo, cambio operatore con PIN (blocco dopo 5 errori), lettore USB, schermate tablet 1280×800 | identity, card-input, flussi sopra | [SPEC-tablet-kiosk.md](docs/specs/SPEC-tablet-kiosk.md) |
 | `operators` | Schermata Operatori (telefono e tablet): elenco con stato, invito via email di amministratori e operatori (Edge Function con la chiave segreta), cambio ruolo, disattiva/riattiva, reinvio dell'invito, mai senza un amministratore attivo; `/imposta-password` in versione invito | identity, identity-password, tablet-kiosk | [SPEC-operators.md](docs/specs/SPEC-operators.md) (bozza, 2026-11-22) |
 | `customers-v2` | Delta del 2026-11-23: telefono rimosso, email facoltativa e unica (ricerca, scheda, export), elenco clienti in home a scorrimento infinito per ultima attività (al posto di SERVITI OGGI), premi attivi nella pagina pubblica dei punti, card disattivata o di cliente cancellato: Riattiva / Riformatta (solo amministratori) | customers, cards, card-input, ledger, rewards, export, tablet-kiosk | [SPEC-customers-v2.md](docs/specs/SPEC-customers-v2.md) (delta, proposta) |
+| `cash-closing` | Chiusura cassa del giorno (Fondo, Corrispettivi, Carte, uscite a fornitori e persone del bar), totali calcolati, storico delle modifiche, riepilogo ed export CSV del mese con le colonne del foglio "Corrispettivi"; stessi permessi per tutti gli operatori | identity, settings | [SPEC-cash-closing.md](docs/specs/SPEC-cash-closing.md) (approvata, 2026-12-09) |
 
 **Ordine di costruzione**: platform → identity → settings, customers, rewards → card-input → cards → ledger
 → export → *checkpoint di lancio (50 card)* → tablet-kiosk → operators (aggiunto il 2026-11-22, decisione in
-`brain/DECISIONS.md`) → customers-v2 (delta del 2026-11-23).
+`brain/DECISIONS.md`) → customers-v2 (delta del 2026-11-23) → cash-closing (2026-12-09).
 
 **Checkpoint di lancio** (non è un modulo): testo privacy approvato dal consulente, amministratori creati in
 produzione, card stampate e provate su telefono.
