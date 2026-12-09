@@ -4,7 +4,7 @@
 -- one, every check and every author column follows the cashier. Fake data only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(79);
+select plan(90);
 
 -- Fake Auth users. Ids are fixed so the test can impersonate them.
 insert into auth.users (id, email) values
@@ -41,6 +41,16 @@ insert into app.movements
 select '00000000-0000-4000-a400-000000000001', '00000000-0000-4000-a200-000000000002',
   '00000000-0000-4000-a100-000000000001', 'purchase', 5000, 50, 100, o.id
 from app.operators o where o.name = 'Admin Cassa';
+
+-- cash-closing: one row in each cash table (app.cash_entities has the seed's rows).
+insert into app.cash_days (day, fund_cents, created_by, updated_by)
+values (date '2026-01-01', 100, (select id from app.operators where name = 'Admin Cassa'), (select id from app.operators where name = 'Admin Cassa'));
+insert into app.cash_expenses (id, day, description, amount_cents, created_by, updated_by)
+values ('00000000-0000-4000-a500-000000000001', date '2026-01-01', 'Spesa Cassa', 100, (select id from app.operators where name = 'Admin Cassa'), (select id from app.operators where name = 'Admin Cassa'));
+insert into app.cash_audit (day, field, after_value, operator_id)
+values (date '2026-01-01', 'fund', '100', (select id from app.operators where name = 'Admin Cassa'));
+insert into app.cash_operations (operation_id, kind, target, operator_id)
+values ('00000000-0000-4000-a500-000000000002', 'set_day_value', '2026-01-01:fund', (select id from app.operators where name = 'Admin Cassa'));
 
 -- Every table and view of app (read from pg_catalog, so a new one is covered too):
 -- 'name:count' when the caller may select from it, 'name:denied' otherwise.
@@ -196,6 +206,31 @@ insert into rpc_calls values
   ('operator_cancel_check', 'service',
    $$select app.operator_cancel_check(gen_random_uuid(), gen_random_uuid(), gen_random_uuid())$$,
    '42501', 'permission denied for function operator_cancel_check'),
+  ('get_cash_day', 'read', $$select app.get_cash_day(date '2026-01-01')$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('get_cash_month', 'read', $$select app.get_cash_month(date '2026-01-01')$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('set_cash_day_value', 'write',
+   $$select app.set_cash_day_value(gen_random_uuid(), date '2026-01-01', 'fund', 1)$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('add_cash_expense', 'write',
+   $$select app.add_cash_expense(gen_random_uuid(), date '2026-01-01', null, 'Altro', 1)$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('update_cash_expense', 'write',
+   $$select app.update_cash_expense(gen_random_uuid(), '00000000-0000-4000-a500-000000000001', 2,
+     'Altro')$$, '42501', 'Only an active operator can use the cash closing'),
+  ('remove_cash_expense', 'write',
+   $$select app.remove_cash_expense(gen_random_uuid(), '00000000-0000-4000-a500-000000000001')$$,
+   '42501', 'Only an active operator can use the cash closing'),
+  ('create_cash_entity', 'write',
+   $$select app.create_cash_entity(gen_random_uuid(), 'supplier', 'Fornitore Cassa')$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('rename_cash_entity', 'write',
+   $$select app.rename_cash_entity('ce000000-0000-4000-8000-000000000001', 'Forno Cassa')$$, '42501',
+   'Only an active operator can use the cash closing'),
+  ('set_cash_entity_active', 'write',
+   $$select app.set_cash_entity_active('ce000000-0000-4000-8000-000000000001', false)$$, '42501',
+   'Only an active operator can use the cash closing'),
   ('update_settings', 'write',
    $$select app.update_settings(100, 15000, null)$$, '42501', 'Only an admin can change the settings');
 grant select on rpc_calls to authenticated;
@@ -272,6 +307,13 @@ select throws_ok(
   'Only an admin can change the settings',
   'update_settings is refused with an operator cashier'
 );
+-- cash-closing: same rights for every operator, so an operator cashier writes the closing too.
+select is(
+  (app.set_cash_day_value('00000000-0000-4000-a500-000000000003', date '2026-01-01', 'card', 50)
+    ->> 'card_cents')::int,
+  50,
+  'an operator cashier records a cash closing value'
+);
 reset role;
 
 select is(
@@ -283,6 +325,11 @@ select is(
   (select created_by from app.customers where id = current_setting('test.customer')::uuid),
   current_setting('test.operator_id')::uuid,
   'a customer created by the device has created_by = cashier'
+);
+select is(
+  (select operator_id from app.cash_audit where day = date '2026-01-01' and field = 'card'),
+  current_setting('test.operator_id')::uuid,
+  'a cash closing change made by the device is authored by the cashier'
 );
 
 update app.devices

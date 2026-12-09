@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider, type InitialEntry } from 'react-rou
 import { routes } from '../app/routes';
 import { CardReaderProvider } from '../features/card-input/CardReaderProvider';
 import { CardsServiceProvider } from '../features/cards/CardsServiceProvider';
+import { CashServiceProvider } from '../features/cash-closing/CashServiceProvider';
 import { CustomerServiceProvider } from '../features/customers/CustomerServiceProvider';
 import { ExportServiceProvider } from '../features/export/ExportServiceProvider';
 import { AuthProvider } from '../features/identity/AuthProvider';
@@ -14,6 +15,7 @@ import { KioskServiceProvider } from '../features/tablet-kiosk/KioskServiceProvi
 import { createFakeAuthService } from './fakeAuthService';
 import { createTestCardReader } from './fakeCardReader';
 import { createFakeCardsService } from './fakeCardsService';
+import { createFakeCashService } from './fakeCashService';
 import { createFakeCustomerService } from './fakeCustomerService';
 import { createFakeExportService } from './fakeExportService';
 import { createFakeKioskService } from './fakeKioskService';
@@ -24,7 +26,7 @@ import { createFakeSettingsService } from './fakeSettingsService';
 
 /**
  * Renders the whole app at `path` (a URL, or a location with its history state), with fake Auth, Settings, Customer, Rewards, Cards, Ledger,
- * Export, Kiosk and Operators services instead of Supabase (the export fake's download spy instead of saving files), and
+ * Export, Kiosk, Operators and Cash services instead of Supabase (the export fake's download spy instead of saving files), and
  * a card reader with `fakeWebNfc` and the USB wedge on jsdom's `document`. The cards fake reads (and creates) its customers in `customers`, and the ledger fake
  * reads `customers`, `rewards` and `settings` (and writes balances in `customers`), unless one is
  * passed.
@@ -41,6 +43,7 @@ export function renderApp(
   exportService = createFakeExportService(),
   kiosk = createFakeKioskService(),
   operators = createFakeOperatorsService(),
+  cash = createFakeCashService(),
 ) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
@@ -56,9 +59,11 @@ export function renderApp(
                 >
                   <KioskServiceProvider service={kiosk.service}>
                     <OperatorsServiceProvider service={operators.service}>
-                      <CardReaderProvider reader={card.reader}>
-                        <RouterProvider router={router} />
-                      </CardReaderProvider>
+                      <CashServiceProvider service={cash.service}>
+                        <CardReaderProvider reader={card.reader}>
+                          <RouterProvider router={router} />
+                        </CardReaderProvider>
+                      </CashServiceProvider>
                     </OperatorsServiceProvider>
                   </KioskServiceProvider>
                 </ExportServiceProvider>
@@ -81,6 +86,7 @@ export function renderApp(
     exportService,
     kiosk,
     operators,
+    cash,
   };
 }
 

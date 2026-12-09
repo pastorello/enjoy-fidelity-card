@@ -85,6 +85,9 @@ const TABLET_PANEL_TEXT =
 /** The panel's text while `cards` looks the card up (SPEC-cards, point 1). */
 const CARD_PANEL_READING = 'Lettura della card…';
 
+/** The way to the cash closing (SPEC-cash-closing point 1), for every operator. */
+const CASH_ACTION = { label: 'Chiusura cassa', icon: 'receipt', to: '/cassa-giorno' } as const;
+
 /**
  * Home "Cerca cliente": card panel, search by name or email, CLIENTI, "Nuovo cliente". CLIENTI
  * (SPEC-customers-v2 point 6) lists every customer by last activity, 20 at a time, the next page
@@ -298,7 +301,7 @@ export function HomePage() {
 
   if (tablet) {
     return (
-      <AppShell account={{ name: operator.name, to: '/impostazioni' }}>
+      <AppShell account={{ name: operator.name, to: '/impostazioni' }} headerAction={CASH_ACTION}>
         <div className={styles.tabletLayout} data-tablet="true">
           {cardPanel}
           <div className={styles.tabletContent}>
@@ -315,7 +318,11 @@ export function HomePage() {
   }
 
   return (
-    <AppShell account={{ name: operator.name, to: '/impostazioni' }} actions={newCustomerAction}>
+    <AppShell
+      account={{ name: operator.name, to: '/impostazioni' }}
+      headerAction={CASH_ACTION}
+      actions={newCustomerAction}
+    >
       <NavigationNotice />
       {cardPanel}
       {searchField}

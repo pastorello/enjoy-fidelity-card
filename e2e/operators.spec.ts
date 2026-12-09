@@ -99,7 +99,10 @@ function messages(page: Page) {
   return page.locator('[data-operators-messages]');
 }
 
-/** The settings of the signed-in phone: GESTIONE (with Operatori) only for administrators. */
+/**
+ * The settings of the signed-in phone: Operatori only for administrators. GESTIONE is there for
+ * everyone since cash-closing (an operator's has only "Fornitori e persone").
+ */
 async function expectSettingsOf(device: Page, role: 'admin' | 'operator') {
   await expect(device).toHaveURL('/impostazioni');
   const account = device.getByRole('region', { name: 'Account', exact: true });
@@ -110,7 +113,8 @@ async function expectSettingsOf(device: Page, role: 'admin' | 'operator') {
     await expect(management).toBeVisible();
     await expect(operatorsRow).toBeVisible();
   } else {
-    await expect(management).toHaveCount(0);
+    await expect(management).toBeVisible();
+    await expect(device.getByRole('link', { name: /^Fornitori e persone/ })).toBeVisible();
     await expect(operatorsRow).toHaveCount(0);
   }
 }

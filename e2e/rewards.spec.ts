@@ -197,7 +197,8 @@ test('an operator has no Catalogo premi row, and the direct URL says it is for a
   await page.goto('/impostazioni');
   await expect(page.getByRole('heading', { level: 1, name: 'Impostazioni' })).toBeVisible();
   await expect(page.getByRole('link', { name: /Catalogo premi/ })).toHaveCount(0);
-  await expect(page.getByRole('heading', { name: 'GESTIONE' })).toHaveCount(0);
+  // GESTIONE shows the operator only "Fornitori e persone" (cash-closing).
+  await expect(page.getByRole('link', { name: /^Fornitori e persone/ })).toBeVisible();
 
   await page.goto('/impostazioni/premi');
   await expect(page.getByRole('heading', { level: 1, name: 'Catalogo premi' })).toBeVisible();
