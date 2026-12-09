@@ -86,8 +86,9 @@ del modulo `identity`.
    permessi per tutti, niente giorni futuri, storico in `app.cash_audit`), pagina del giorno
    `/cassa-giorno/:data`, riepilogo `/cassa-mese/:mese` con CSV del mese nelle colonne del foglio,
    `/impostazioni/voci-cassa` (GESTIONE ora visibile anche agli operatori), icona "Chiusura cassa" in home.
-   **Da fare, solo col via del titolare**: `db push` della migrazione su staging e poi produzione
-   (RUNBOOK, "Rilascio di `cash-closing`"), poi inserimento dei fornitori e delle persone reali in
+   `db push` di `*_cash_closing.sql` fatto il 2026-12-09 col via del titolare, prima su staging (riattivato
+   dal titolare: era in pausa) poi su produzione; controllo in sola lettura (5 tabelle, 9 RPC, nessun
+   grant ad anon, tabelle vuote). **Da fare**: inserimento dei fornitori e delle persone reali in
    produzione dalla schermata "Fornitori e persone" (mai nel repo). Da decidere all'incontro col titolare
    (PR #27): Entrate B il primo del mese (foglio vuoto, app col mese prima), Altro sempre nel Totale
    negativo, eventuale blocco dei totali del mese del foglio (Cassa, Cassa B, Uscite/Fatture/Entrate).
