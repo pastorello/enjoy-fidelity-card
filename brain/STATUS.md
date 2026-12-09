@@ -86,7 +86,7 @@ del modulo `identity`.
    permessi per tutti, niente giorni futuri, storico in `app.cash_audit`), pagina del giorno
    `/cassa-giorno/:data`, riepilogo `/cassa-mese/:mese` con CSV del mese nelle colonne del foglio,
    `/impostazioni/voci-cassa` (GESTIONE ora visibile anche agli operatori), icona "Chiusura cassa" in home.
-   Quality bar completa, build e `check:bundle` verdi in locale. PR verso `main` aperta; dopo il merge:
+   Quality bar completa, build e `check:bundle` verdi in locale. Pubblicato sul ramo remoto `claude/project-thread-q8jy5f` (PR non ancora aperta: da chiedere al titolare); dopo il merge:
    `db push` della migrazione su staging e produzione e inserimento dei fornitori e delle persone reali in
    produzione dalla schermata "Fornitori e persone" (mai nel repo). Formule da ricontrollare all'incontro
    col titolare (Open Question 3 della spec), con Entrate B "giorno prima" e niente giorni futuri (Q5).
