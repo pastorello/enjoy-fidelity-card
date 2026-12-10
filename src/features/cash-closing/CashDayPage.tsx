@@ -12,7 +12,7 @@ import { useAuth } from '../identity/AuthProvider';
 import { AmountKeypad } from '../ledger/AmountKeypad';
 import { addDays, formatDayLong, isDay, monthOf, romeToday } from './cashDates';
 import { entrateB, expensesTotal, positiveTotal } from './cashTotals';
-import { cashErrorText, usePendingOperation } from './cashWrite';
+import { cashErrorText, isRetryable, usePendingOperation } from './cashWrite';
 import { useCashService, useLoad } from './CashServiceProvider';
 import { sortEntities } from './sortEntities';
 import type {
@@ -20,6 +20,7 @@ import type {
   CashDay,
   CashDayWriteResult,
   CashEntity,
+  CashEntityKind,
   CashExpense,
   CashField,
 } from './types';
@@ -51,6 +52,9 @@ const FIELD_VALUE = {
 
 /** The Altro choice of the "+ Spesa" menu. */
 const OTHER = 'altro';
+
+/** The choice of the "+ Spesa" menu that creates a supplier or a person on the spot. */
+const NEW_ENTITY = 'nuova-voce';
 
 type Editor =
   { kind: 'value'; field: CashField } | { kind: 'new' } | { kind: 'expense'; expense: CashExpense };
@@ -99,10 +103,20 @@ type EditorProps = {
   onDone: (day: CashDay) => void;
   onClose: () => void;
   onReload: () => void;
+  /** A supplier or a person created from the editor: added to the list at once. */
+  onEntityCreated: (entity: CashEntity) => void;
 };
 
 /** The box at the bottom of the screen: one value, a new expense or an expense to change. */
-function DayEditor({ day, editor, entities, onDone, onClose, onReload }: EditorProps) {
+function DayEditor({
+  day,
+  editor,
+  entities,
+  onDone,
+  onClose,
+  onReload,
+  onEntityCreated,
+}: EditorProps) {
   const service = useCashService();
   const { reportNotEnabled } = useAuth();
   const operation = usePendingOperation();
@@ -114,10 +128,15 @@ function DayEditor({ day, editor, entities, onDone, onClose, onReload }: EditorP
   const [description, setDescription] = useState(
     editor.kind === 'expense' ? (editor.expense.description ?? '') : '',
   );
+  const [newKind, setNewKind] = useState<CashEntityKind>('supplier');
+  const [newName, setNewName] = useState('');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const sending = useRef(false);
+  // The new entity's id, generated once and kept until a save succeeds (a resend is recognised).
+  const newEntityId = useRef<string | null>(null);
 
+  const isNewEntity = editor.kind === 'new' && choice === NEW_ENTITY;
   const isOther =
     (editor.kind === 'new' && choice === OTHER) ||
     (editor.kind === 'expense' && editor.expense.entityId === null);
@@ -154,12 +173,42 @@ function DayEditor({ day, editor, entities, onDone, onClose, onReload }: EditorP
       setMessage('Scegli a chi è andata la spesa.');
       return;
     }
+    if (isNewEntity && newName.trim() === '') {
+      setMessage(
+        newKind === 'supplier' ? 'Scrivi il nome del fornitore.' : 'Scrivi il nome della persona.',
+      );
+      return;
+    }
     if (isOther && description.trim() === '') {
       setMessage('Scrivi una descrizione per la spesa Altro.');
       return;
     }
     if (cents < 1) {
       setMessage('Inserisci l’importo della spesa.');
+      return;
+    }
+    if (isNewEntity) {
+      void run(async (id) => {
+        newEntityId.current ??= crypto.randomUUID();
+        const created = await service.createEntity({
+          id: newEntityId.current,
+          kind: newKind,
+          name: newName.trim(),
+        });
+        if (!created.ok) {
+          if (!isRetryable(created.error)) newEntityId.current = null;
+          return created;
+        }
+        newEntityId.current = null;
+        onEntityCreated(created.entity);
+        // From here on the expense goes to the entity just created, also if it has to be resent.
+        setChoice(created.entity.id);
+        return service.addExpense(id, day, {
+          entityId: created.entity.id,
+          description: null,
+          amountCents: cents,
+        });
+      });
       return;
     }
     if (editor.kind === 'new') {
@@ -188,6 +237,7 @@ function DayEditor({ day, editor, entities, onDone, onClose, onReload }: EditorP
   }
 
   const active = sortEntities((entities ?? []).filter((entity) => entity.active));
+  const noEntities = entities !== null && active.length === 0;
   let title: string;
   if (editor.kind === 'value') title = FIELD_LABEL[editor.field];
   else if (editor.kind === 'new') title = 'Nuova spesa';
@@ -229,8 +279,45 @@ function DayEditor({ day, editor, entities, onDone, onClose, onReload }: EditorP
                 ))}
             </optgroup>
             <option value={OTHER}>Altro (con descrizione)</option>
+            <option value={NEW_ENTITY}>+ Nuovo fornitore o persona</option>
           </select>
         </label>
+      )}
+      {editor.kind === 'new' && noEntities && choice === '' && (
+        <p className={styles.hint}>
+          Non c’è ancora nessun fornitore né persona: scegli «+ Nuovo fornitore o persona» per
+          aggiungerne uno.
+        </p>
+      )}
+      {isNewEntity && (
+        <>
+          <fieldset className={styles.kinds}>
+            <legend className={styles.legend}>Tipo</legend>
+            {(['supplier', 'person'] as const).map((value) => (
+              <label key={value} className={styles.kind}>
+                <input
+                  type="radio"
+                  name={`${descriptionId}-kind`}
+                  value={value}
+                  checked={newKind === value}
+                  onChange={() => {
+                    setNewKind(value);
+                    setMessage(null);
+                  }}
+                />
+                {value === 'supplier' ? 'Fornitore' : 'Persona del bar'}
+              </label>
+            ))}
+          </fieldset>
+          <TextField
+            label="Nome"
+            hint="Resta nell’elenco per le prossime spese; si gestisce anche da Impostazioni."
+            value={newName}
+            onChange={setNewName}
+            maxLength={60}
+            autoComplete="off"
+          />
+        </>
       )}
       {isOther && (
         <TextField
@@ -477,6 +564,12 @@ function DayScreen({ day, today }: { day: string; today: string }) {
         }}
         onClose={() => setEditor(null)}
         onReload={load.reload}
+        onEntityCreated={(created) => {
+          const known = entities.status === 'done' ? entities.value : [];
+          entities.apply(sortEntities([...known.filter((e) => e.id !== created.id), created]));
+          // Also picks up the rest of the list if it was still loading.
+          entities.reload();
+        }}
       />
     );
 

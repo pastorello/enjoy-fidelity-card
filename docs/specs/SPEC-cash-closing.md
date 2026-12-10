@@ -31,6 +31,9 @@ qualcuno corregge Quiris a 40,00 e lo storico mostra chi l'ha cambiato e quando.
      (1-2-5-0 = 12,50 €);
    - **Uscite** (spese pagate con il contante della cassa): elenco di righe "voce + importo"; "+ Spesa" apre una tendina con due gruppi, **Fornitori** e
      **Persone del bar**, più **Altro** per le spese occasionali (un fornitore non in elenco, un acquisto in un negozio qualsiasi), che chiede anche una descrizione, come le colonne Y e Z del foglio.
+     In fondo alla tendina, **"+ Nuovo fornitore o persona"** chiede tipo e nome e, con un solo Salva, crea la
+     voce e registra la spesa (aggiunta del 2026-12-10 dopo i test: nessuno pensava di passare da Impostazioni).
+     Se non c'è ancora nessuna voce, la tendina lo dice e indica questa scelta;
      Più righe della stessa voce nello stesso giorno sono ammesse e vengono sommate nei totali;
    - **Totali calcolati** (non si inseriscono): Totale uscite = somma delle uscite; Totale positivo =
      Fondo + Corrispettivi − Carte − Totale uscite (colonna AC del foglio: il contante che dovrebbe esserci in
@@ -42,8 +45,8 @@ qualcuno corregge Quiris a 40,00 e lo storico mostra chi l'ha cambiato e quando.
 4. **Correzioni dall'app**: ogni valore si può modificare e ogni riga di uscita si può togliere. Si
    conserva lo storico delle modifiche (chi, quando, valore prima e dopo), visibile in fondo alla pagina del
    giorno. Nessuna cancellazione fisica.
-5. **Voci di uscita** in Impostazioni → GESTIONE → "Fornitori e persone": elenco con tipo (fornitore o
-   persona), Aggiungi, Rinomina, Disattiva/Riattiva (una voce disattivata non compare più nella tendina ma
+5. **Voci di uscita** in Impostazioni → GESTIONE → "Fornitori e persone" (si possono anche creare da
+   "+ Spesa", punto 2): elenco con tipo (fornitore o persona), Aggiungi, Rinomina, Disattiva/Riattiva (una voce disattivata non compare più nella tendina ma
    resta nello storico). Nome unico senza distinzione di maiuscole. Tutti gli operatori possono gestirle.
    Elenco iniziale (dal foglio): fornitori De Conca, Vedal, DA.PE., L'Orto Sotto Casa, ReIce, Ora è Fresco,
    Quiris, Tre Marie, Bruno, San Carlo, Procacci, Snack Idea, Pizzeria 2000, Latte Sano, Perfetti, Algida;
