@@ -482,6 +482,7 @@ function DayScreen({ day, today }: { day: string; today: string }) {
 
   return (
     <AppShell
+      width="narrow"
       title={TITLE}
       backTo="/"
       headingRef={heading}

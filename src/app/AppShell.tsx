@@ -42,6 +42,11 @@ type AppShellProps = {
    * control that had it goes away, e.g. "Riprova" replaced by the loading state.
    */
   headingRef?: Ref<HTMLHeadingElement> | undefined;
+  /**
+   * `narrow`: on a wide screen (desktop, tablet) the content and the footer stay in a centred
+   * column instead of stretching edge to edge; on the phone nothing changes.
+   */
+  width?: 'narrow' | undefined;
 };
 
 /**
@@ -103,6 +108,7 @@ export function AppShell({
   actionsTone,
   repeatCutTitle = false,
   headingRef,
+  width,
 }: AppShellProps) {
   const hasBack = title !== undefined && backTo !== undefined;
   const headerExtra = use(HeaderExtraContext);
@@ -120,7 +126,7 @@ export function AppShell({
       : undefined;
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} data-width={width}>
       <header className={[styles.header, hasBack ? styles.withBack : ''].join(' ')}>
         {hasBack && (
           <Link
