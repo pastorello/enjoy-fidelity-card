@@ -16,7 +16,7 @@ import styles from './SettingsPage.module.css';
 
 /**
  * Wireframes "Impostazioni" and "Impostazioni operatore". Section order is fixed in
- * docs/specs/cross-review.md: account box · PUNTI (settings) · ACCOUNT · GESTIONE (rewards) ·
+ * docs/specs/cross-review.md: account box · PUNTI (settings) · ACCOUNT · GESTIONE (rewards) · VENDITE (sales) ·
  * LETTORE CARD (tablet-kiosk) · ESPORTA DATI (export) · final note (settings).
  *
  * On the till tablet (SPEC-tablet-kiosk, point 12; wireframe "Tablet: impostazioni") the account
@@ -89,6 +89,24 @@ export function SettingsPage() {
         </section>
       )}
       <RewardsSettingsSection />
+      {/* Vendite (SPEC-sales point 1): every operator, as the cash closing. */}
+      <section aria-labelledby="settings-sales" className={styles.section}>
+        <h2 id="settings-sales" className={styles.sectionTitle}>
+          VENDITE
+        </h2>
+        <ul className={styles.list}>
+          <ListRow
+            to="/vendite"
+            title="Dashboard vendite"
+            subtitle="Grafici dai file della cassa"
+          />
+          <ListRow
+            to="/vendite/carica"
+            title="Carica file della cassa"
+            subtitle="Statistiche Vendite del giorno"
+          />
+        </ul>
+      </section>
       <UsbFormatSection />
       <ExportSection />
       <OperatorFinalNote />

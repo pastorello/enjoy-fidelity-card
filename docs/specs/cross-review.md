@@ -52,9 +52,11 @@ ACCOUNT non aveva una posizione per l'amministratore):
 3. ACCOUNT: "Cambia password" di `identity-password` e "PIN della cassa" di `tablet-kiosk`, nascosta sul tablet;
 4. GESTIONE (solo admin): riga Operatori di `operators` (`OperatorsSettingsRow`, mostrata da
    `RewardsSettingsSection` come primo `<li>`), poi Catalogo premi di `rewards`;
-5. LETTORE CARD (solo tablet con cassiere admin): `tablet-kiosk`;
-6. ESPORTA DATI (solo admin): `export`;
-7. nota finale (solo operatore): `settings`.
+5. VENDITE (tutti): "Dashboard vendite" e "Carica file della cassa" di `sales` (dal 2026-12-10,
+   [SPEC-sales.md](SPEC-sales.md));
+6. LETTORE CARD (solo tablet con cassiere admin): `tablet-kiosk`;
+7. ESPORTA DATI (solo admin): `export`;
+8. nota finale (solo operatore): `settings`.
 
 ## 2. Correzioni applicate
 

@@ -245,7 +245,7 @@ function OperatorPointsSection() {
   );
 }
 
-/** Last element of /impostazioni, for operators only (cross-review.md §1, item 7). */
+/** Last element of /impostazioni, for operators only (cross-review.md §1, item 8). */
 export function OperatorFinalNote() {
   const operator = useCurrentOperator();
   if (operator.role !== 'operator') return null;
