@@ -181,11 +181,15 @@
   color: var(--color-ink-muted);
 }
 
-/* The editor: the screen's footer, on the raised surface. */
+/* The editor: the screen's footer, on the raised surface. On a wide screen it stays a compact
+   column, so the keypad keys do not grow with the window. */
 .editor {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
 }
 
 .editorTitle {
