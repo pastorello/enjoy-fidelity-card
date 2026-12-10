@@ -4,8 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { SALES_ERRCODES } from '../src/features/sales/supabaseSalesService';
 
 // SPEC-sales: only supabaseSalesService.ts calls the sales RPCs; components use SalesService
-// through useSalesService(), never getSupabase(). Same rights for all: the migration never asks
-// for an admin.
+// through useSalesService(), never getSupabase(). Administrators only (owner decision 2026-12-10).
 
 const SRC = 'src';
 const MIGRATIONS = 'supabase/migrations';
@@ -61,8 +60,8 @@ describe('sales data boundary', () => {
     expect(raised.filter((code) => !Object.hasOwn(SALES_ERRCODES, code))).toEqual([]);
   });
 
-  it('never restricts the sales reports to administrators', () => {
+  it('restricts the sales reports to administrators (owner decision, 2026-12-10)', () => {
     const code = migrationText().replaceAll(/--.*$/gm, '');
-    expect(code).not.toMatch(/is_admin\(\)/);
+    expect(code).toMatch(/if v_author is null or not private\.is_admin\(\) then/);
   });
 });

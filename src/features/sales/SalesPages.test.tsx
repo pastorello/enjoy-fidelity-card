@@ -16,13 +16,17 @@ import { createFakeSettingsService } from '../../test/fakeSettingsService';
 import { renderApp, signedInFake } from '../../test/renderApp';
 import type { SalesReport } from './types';
 
-function open(path: string, sales = createFakeSalesService({ today: '2026-12-10' })) {
+function open(
+  path: string,
+  sales = createFakeSalesService({ today: '2026-12-10' }),
+  role: 'admin' | 'operator' = 'admin',
+) {
   const customers = createFakeCustomerService();
   const rewards = createFakeRewardsService();
   const settings = createFakeSettingsService();
   const rendered = renderApp(
     path,
-    signedInFake({ operator: { id: 'op-2', name: 'Marco Prova', role: 'operator' } }),
+    signedInFake({ operator: { id: 'op-2', name: 'Marco Prova', role } }),
     settings,
     customers,
     rewards,
@@ -69,6 +73,35 @@ async function excelFile(rows: (string | number | null)[][], name = 'statistiche
   const bytes = await buildXlsx(rows);
   return new File([new Uint8Array(bytes)], name, { type: 'application/vnd.ms-excel' });
 }
+
+describe('Vendite for administrators only', () => {
+  it('shows an operator the lock instead of the dashboard', async () => {
+    open('/vendite', undefined, 'operator');
+    expect(await screen.findByText('Solo per gli amministratori')).toBeInTheDocument();
+    expect(screen.getByText('Le vendite le vedono gli amministratori.')).toBeInTheDocument();
+  });
+
+  it('locks the upload page for an operator', async () => {
+    open('/vendite/carica', undefined, 'operator');
+    expect(await screen.findByText('Solo per gli amministratori')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Scegli i file della cassa')).not.toBeInTheDocument();
+  });
+
+  it('gives an administrator the shortcut in the home header; an operator has none', async () => {
+    open('/');
+    expect(await screen.findByRole('link', { name: 'Vendite' })).toHaveAttribute(
+      'href',
+      '/vendite',
+    );
+    expect(screen.getByRole('link', { name: 'Chiusura cassa' })).toBeInTheDocument();
+  });
+
+  it('keeps the home header of an operator as it was', async () => {
+    open('/', undefined, 'operator');
+    expect(await screen.findByRole('link', { name: 'Chiusura cassa' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Vendite' })).not.toBeInTheDocument();
+  });
+});
 
 describe('Dashboard vendite', () => {
   it('without any report asks for the till file', async () => {

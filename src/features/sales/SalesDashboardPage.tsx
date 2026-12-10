@@ -2,12 +2,14 @@ import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { AppShell } from '../../app/AppShell';
 import { formatCents, formatInteger } from '../../shared/format';
+import { AdminsOnly } from '../../shared/ui/AdminsOnly';
 import { ButtonLink } from '../../shared/ui/Button';
 import { Icon } from '../../shared/ui/Icon';
 import { StatusView } from '../../shared/ui/StatusView';
 import { addDays, isDay } from '../cash-closing/cashDates';
 import { useLoad } from '../cash-closing/CashServiceProvider';
 import { loadErrorText } from '../customers/loadErrorText';
+import { useCurrentOperator } from '../identity/AuthProvider';
 import { ColumnChart, Delta, RankedBars, SplitBar, StatTile, type Column } from './SalesCharts';
 import {
   change,
@@ -568,9 +570,17 @@ function PeriodScreen({
 /**
  * Dashboard "Vendite" (`/vendite`, SPEC-sales point 3): the till's daily reports by day, week,
  * month or year (`?vista=giorno&data=2026-11-25`), compared with the period before. Without a
- * date it opens the last day with a report.
+ * date it opens the last day with a report. Administrators only (owner decision 2026-12-10).
  */
 export function SalesDashboardPage() {
+  const operator = useCurrentOperator();
+  if (operator.role !== 'admin') {
+    return <AdminsOnly title={TITLE} description="Le vendite le vedono gli amministratori." />;
+  }
+  return <SalesDashboard />;
+}
+
+function SalesDashboard() {
   const service = useSalesService();
   const [params] = useSearchParams();
   const fetchBounds = useCallback(() => service.getBounds(), [service]);

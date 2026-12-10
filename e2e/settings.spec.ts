@@ -164,7 +164,7 @@ test('an operator sees the ratio in force, read-only, and the final note last', 
   await openSettingsAs(page, seedAccounts.operator.email);
 
   // Wireframe "Impostazioni operatore": account box, PUNTI, ACCOUNT, final note; GESTIONE with only
-  // "Fornitori e persone" since cash-closing, VENDITE since sales.
+  // "Fornitori e persone" since cash-closing; no VENDITE (administrators only).
   const sections = page.locator('main > section');
   await expect(sections.first()).toHaveAccessibleName('Account');
   await expect(sections.first()).toContainText(seedAccounts.operator.name);
@@ -172,7 +172,6 @@ test('an operator sees the ratio in force, read-only, and the final note last', 
     'PUNTI',
     'ACCOUNT',
     'GESTIONE',
-    'VENDITE',
   ]);
 
   const points = page.getByRole('region', { name: 'PUNTI', exact: true });

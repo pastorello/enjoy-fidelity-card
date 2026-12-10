@@ -1,9 +1,10 @@
 -- sales V1 (docs/specs/SPEC-sales.md): the till's daily sales reports ("Statistiche Vendite"),
 -- uploaded from the app and read by the sales dashboard. One report per calendar day: the same
 -- report uploaded again changes nothing, a different one replaces the stored day only when asked.
--- Every active operator has the same rights, as for the cash closing (owner decision 2026-12-09).
+-- Administrators only (owner decision 2026-12-10): an operator, or a till tablet with an operator
+-- at the cash desk, is refused.
 -- Amounts are integer cents. Tables are read and written only through the RPCs below.
--- Errcodes: 42501 no active operator · 22023 missing or malformed argument · 23514 value out of
+-- Errcodes: 42501 not an administrator · 22023 missing or malformed argument · 23514 value out of
 -- range · ES001 future day.
 
 -- Tables -------------------------------------------------------------------------------------
@@ -88,7 +89,7 @@ revoke delete, truncate on app.sales_uploads from service_role;
 
 -- Internal helpers ----------------------------------------------------------------------------
 
--- The acting operator, or 42501. Never is_admin(): same rights for all.
+-- The acting administrator (on a till tablet, an admin cashier), or 42501.
 create function private.sales_author()
 returns uuid
 language plpgsql
@@ -99,8 +100,8 @@ as $$
 declare
   v_author uuid := private.acting_operator_id();
 begin
-  if v_author is null then
-    raise exception 'Only an active operator can use the sales reports' using errcode = '42501';
+  if v_author is null or not private.is_admin() then
+    raise exception 'Only an admin can use the sales reports' using errcode = '42501';
   end if;
   return v_author;
 end;

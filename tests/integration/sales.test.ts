@@ -6,8 +6,7 @@ import { supabaseSalesService as service } from '../../src/features/sales/supaba
 import type { SalesReport } from '../../src/features/sales/types';
 import { localSupabase, memoryClient, runSql } from './localSupabase';
 
-// The sales service against the local stack (SPEC-sales): an operator who is not an admin
-// imports a report, the same report again changes nothing, a different one needs replace, and
+// The sales service against the local stack (SPEC-sales): an admin imports a report, the same report again changes nothing, a different one needs replace, and
 // the dashboard reads it back with the products summed.
 
 const current = vi.hoisted(() => ({ client: undefined as SupabaseClient | undefined }));
@@ -47,7 +46,7 @@ function report(totalCents: number): SalesReport {
 beforeAll(async () => {
   const client = memoryClient(local.url, local.publishableKey);
   const { error } = await client.auth.signInWithPassword({
-    email: 'operatore@example.com',
+    email: 'admin@example.com',
     password: SEED_PASSWORD,
   });
   if (error) throw error;
@@ -63,7 +62,7 @@ afterAll(() => {
   runSql(`delete from app.sales_uploads where day = :'day'::date;`, { day: DAY });
 });
 
-describe('an operator (not an admin)', () => {
+describe('an administrator', () => {
   it('imports a report once and replaces it only when asked', async () => {
     expect(await service.importReport(report(30_972), 'a.xls', false)).toEqual({
       ok: true,
@@ -88,7 +87,7 @@ describe('an operator (not an admin)', () => {
       day: DAY,
       totalCents: 31_000,
       orders: 87,
-      uploadedBy: 'Operatore Prova',
+      uploadedBy: 'Admin Prova',
       channels: [{ name: 'Banco', orders: 87, revenueCents: 31_000 }],
     });
     expect(range.days[0]?.departments).toHaveLength(2);

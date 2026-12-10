@@ -89,24 +89,26 @@ export function SettingsPage() {
         </section>
       )}
       <RewardsSettingsSection />
-      {/* Vendite (SPEC-sales point 1): every operator, as the cash closing. */}
-      <section aria-labelledby="settings-sales" className={styles.section}>
-        <h2 id="settings-sales" className={styles.sectionTitle}>
-          VENDITE
-        </h2>
-        <ul className={styles.list}>
-          <ListRow
-            to="/vendite"
-            title="Dashboard vendite"
-            subtitle="Grafici dai file della cassa"
-          />
-          <ListRow
-            to="/vendite/carica"
-            title="Carica file della cassa"
-            subtitle="Statistiche Vendite del giorno"
-          />
-        </ul>
-      </section>
+      {/* Vendite (SPEC-sales point 1): administrators only. */}
+      {operator.role === 'admin' && (
+        <section aria-labelledby="settings-sales" className={styles.section}>
+          <h2 id="settings-sales" className={styles.sectionTitle}>
+            VENDITE
+          </h2>
+          <ul className={styles.list}>
+            <ListRow
+              to="/vendite"
+              title="Dashboard vendite"
+              subtitle="Grafici dai file della cassa"
+            />
+            <ListRow
+              to="/vendite/carica"
+              title="Carica file della cassa"
+              subtitle="Statistiche Vendite del giorno"
+            />
+          </ul>
+        </section>
+      )}
       <UsbFormatSection />
       <ExportSection />
       <OperatorFinalNote />

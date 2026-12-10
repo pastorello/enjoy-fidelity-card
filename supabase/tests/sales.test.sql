@@ -1,13 +1,15 @@
 -- sales: the till's daily reports, their import without duplicates and the dashboard's reads
--- (SPEC-sales.md). Every active operator has the same rights. Fake data only.
+-- (SPEC-sales.md). Administrators only. Fake data only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(29);
+select plan(32);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-c800-000000000001', 'sales.operator@example.com'),
-  ('00000000-0000-4000-c800-000000000002', 'sales.nobody@example.com');
+  ('00000000-0000-4000-c800-000000000002', 'sales.nobody@example.com'),
+  ('00000000-0000-4000-c800-000000000003', 'sales.admin@example.com');
 select private.add_operator('sales.operator@example.com', 'Operatore Vendite', 'operator');
+select private.add_operator('sales.admin@example.com', 'Admin Vendite', 'admin');
 
 -- Start from no report (the seed's 1970 day is put back by the rollback).
 delete from app.sales_uploads;
@@ -95,15 +97,28 @@ select throws_ok(
   '42501', null,
   'a user without an operator profile cannot import');
 
--- Import -------------------------------------------------------------------------------------
+-- An operator who is not an admin ------------------------------------------------------------
 select set_config('request.jwt.claims',
   '{"sub":"00000000-0000-4000-c800-000000000001","role":"authenticated"}', true);
+select throws_ok($$select app.get_sales_bounds()$$, '42501', 'Only an admin can use the sales reports',
+  'an operator cannot read the bounds');
+select throws_ok(
+  $$select app.get_sales_range(current_date - 7, current_date)$$, '42501', null,
+  'an operator cannot read a range');
+select throws_ok(
+  $$select app.import_sales_day((select report from report_fixture where name = 'first'), 'a.xls', false)$$,
+  '42501', null,
+  'an operator cannot import');
+
+-- Import -------------------------------------------------------------------------------------
+select set_config('request.jwt.claims',
+  '{"sub":"00000000-0000-4000-c800-000000000003","role":"authenticated"}', true);
 select is(app.get_sales_bounds(), null, 'no report yet: the bounds are null');
 select is(
   app.import_sales_day((select report from report_fixture where name = 'first'), 'a.xls', false)
     ->> 'status',
   'created',
-  'an operator imports a new day'
+  'an admin imports a new day'
 );
 select is(
   app.import_sales_day((select report from report_fixture where name = 'first'), 'b.xls', false)
@@ -226,7 +241,7 @@ select is(
 select is(
   app.get_sales_range((now() at time zone 'Europe/Rome')::date - 2,
     (now() at time zone 'Europe/Rome')::date - 2) -> 'days' -> 0 ->> 'uploaded_by',
-  'Operatore Vendite',
+  'Admin Vendite',
   'a day says who uploaded it'
 );
 

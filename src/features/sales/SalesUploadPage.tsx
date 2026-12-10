@@ -2,12 +2,14 @@ import { useCallback, useId, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
 import { AppShell } from '../../app/AppShell';
 import { formatCents, formatInteger } from '../../shared/format';
+import { AdminsOnly } from '../../shared/ui/AdminsOnly';
 import { Button } from '../../shared/ui/Button';
 import { Icon } from '../../shared/ui/Icon';
 import { StatusView } from '../../shared/ui/StatusView';
 import { addDays, formatDayLong, romeToday } from '../cash-closing/cashDates';
 import { useLoad } from '../cash-closing/CashServiceProvider';
 import { loadErrorText } from '../customers/loadErrorText';
+import { useCurrentOperator } from '../identity/AuthProvider';
 import { parseSalesReport, SalesReportError } from './parseSalesReport';
 import { readXlsxRows, XlsxError } from './readXlsx';
 import { useSalesService } from './SalesServiceProvider';
@@ -205,8 +207,22 @@ function RecentDays({ range, today }: { range: SalesRange; today: string }) {
  * Carica vendite (`/vendite/carica`, SPEC-sales point 2): one or more "Statistiche Vendite" files
  * exported from the till, read on the phone and saved one day each. The same file again is
  * recognised and changes nothing; a different file for a stored day asks before replacing it.
+ * Administrators only (owner decision 2026-12-10).
  */
 export function SalesUploadPage() {
+  const operator = useCurrentOperator();
+  if (operator.role !== 'admin') {
+    return (
+      <AdminsOnly
+        title={TITLE}
+        description="I file delle vendite li caricano gli amministratori."
+      />
+    );
+  }
+  return <SalesUpload />;
+}
+
+function SalesUpload() {
   const service = useSalesService();
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);

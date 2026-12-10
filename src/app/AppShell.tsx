@@ -12,6 +12,8 @@ import { Link, useLocation, useNavigate, type LinkProps } from 'react-router';
 import { Icon, type IconName } from '../shared/ui/Icon';
 import styles from './AppShell.module.css';
 
+type HeaderAction = { label: string; icon: IconName; to: string };
+
 type AppShellProps = {
   children: ReactNode;
   /** Screen title in the header, with a back link; without it the header shows the logo. */
@@ -24,8 +26,8 @@ type AppShellProps = {
    * only when the screen is the first of the history (opened from a link or a reload).
    */
   backInHistory?: boolean;
-  /** An icon link at the right of the title (e.g. "Modifica cliente"); `label` names it. */
-  headerAction?: { label: string; icon: IconName; to: string } | undefined;
+  /** Icon links at the right of the title (e.g. "Modifica cliente"); `label` names each. */
+  headerAction?: HeaderAction | HeaderAction[] | undefined;
   /** Signed-in user: shows the account button. */
   account?: { name: string; to: string };
   /** Main actions of the screen, in the footer. */
@@ -149,10 +151,17 @@ export function AppShell({
           )}
         </h1>
         {headerExtra}
-        {headerAction && (
-          <Link to={headerAction.to} className={styles.iconButton} aria-label={headerAction.label}>
-            <Icon name={headerAction.icon} />
-          </Link>
+        {(Array.isArray(headerAction) ? headerAction : headerAction ? [headerAction] : []).map(
+          (action) => (
+            <Link
+              key={action.to}
+              to={action.to}
+              className={styles.iconButton}
+              aria-label={action.label}
+            >
+              <Icon name={action.icon} />
+            </Link>
+          ),
         )}
         {account && (
           <Link
