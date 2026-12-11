@@ -11,6 +11,7 @@ import { LedgerServiceProvider } from '../features/ledger/LedgerServiceProvider'
 import { OperatorsServiceProvider } from '../features/operators/OperatorsServiceProvider';
 import { RewardsServiceProvider } from '../features/rewards/RewardsServiceProvider';
 import { SettingsServiceProvider } from '../features/settings/SettingsProvider';
+import { SalesServiceProvider } from '../features/sales/SalesServiceProvider';
 import { KioskServiceProvider } from '../features/tablet-kiosk/KioskServiceProvider';
 import { createFakeAuthService } from './fakeAuthService';
 import { createTestCardReader } from './fakeCardReader';
@@ -22,11 +23,12 @@ import { createFakeKioskService } from './fakeKioskService';
 import { createFakeLedgerService } from './fakeLedgerService';
 import { createFakeOperatorsService } from './fakeOperatorsService';
 import { createFakeRewardsService } from './fakeRewardsService';
+import { createFakeSalesService } from './fakeSalesService';
 import { createFakeSettingsService } from './fakeSettingsService';
 
 /**
  * Renders the whole app at `path` (a URL, or a location with its history state), with fake Auth, Settings, Customer, Rewards, Cards, Ledger,
- * Export, Kiosk, Operators and Cash services instead of Supabase (the export fake's download spy instead of saving files), and
+ * Export, Kiosk, Operators, Cash and Sales services instead of Supabase (the export fake's download spy instead of saving files), and
  * a card reader with `fakeWebNfc` and the USB wedge on jsdom's `document`. The cards fake reads (and creates) its customers in `customers`, and the ledger fake
  * reads `customers`, `rewards` and `settings` (and writes balances in `customers`), unless one is
  * passed.
@@ -44,6 +46,7 @@ export function renderApp(
   kiosk = createFakeKioskService(),
   operators = createFakeOperatorsService(),
   cash = createFakeCashService(),
+  sales = createFakeSalesService(),
 ) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   render(
@@ -60,9 +63,11 @@ export function renderApp(
                   <KioskServiceProvider service={kiosk.service}>
                     <OperatorsServiceProvider service={operators.service}>
                       <CashServiceProvider service={cash.service}>
-                        <CardReaderProvider reader={card.reader}>
-                          <RouterProvider router={router} />
-                        </CardReaderProvider>
+                        <SalesServiceProvider service={sales.service}>
+                          <CardReaderProvider reader={card.reader}>
+                            <RouterProvider router={router} />
+                          </CardReaderProvider>
+                        </SalesServiceProvider>
                       </CashServiceProvider>
                     </OperatorsServiceProvider>
                   </KioskServiceProvider>
@@ -87,6 +92,7 @@ export function renderApp(
     kiosk,
     operators,
     cash,
+    sales,
   };
 }
 

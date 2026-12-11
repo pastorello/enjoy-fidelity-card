@@ -19,10 +19,12 @@ revisione incrociata: `docs/specs/`.
 | `operators` | Schermata Operatori (telefono e tablet): elenco con stato, invito via email di amministratori e operatori (Edge Function con la chiave segreta), cambio ruolo, disattiva/riattiva, reinvio dell'invito, mai senza un amministratore attivo; `/imposta-password` in versione invito | identity, identity-password, tablet-kiosk | [SPEC-operators.md](docs/specs/SPEC-operators.md) (bozza, 2026-11-22) |
 | `customers-v2` | Delta del 2026-11-23: telefono rimosso, email facoltativa e unica (ricerca, scheda, export), elenco clienti in home a scorrimento infinito per ultima attività (al posto di SERVITI OGGI), premi attivi nella pagina pubblica dei punti, card disattivata o di cliente cancellato: Riattiva / Riformatta (solo amministratori) | customers, cards, card-input, ledger, rewards, export, tablet-kiosk | [SPEC-customers-v2.md](docs/specs/SPEC-customers-v2.md) (delta, proposta) |
 | `cash-closing` | Chiusura cassa del giorno (Fondo, Corrispettivi, Carte, uscite a fornitori e persone del bar), totali calcolati, storico delle modifiche, riepilogo ed export CSV del mese con le colonne del foglio "Corrispettivi"; stessi permessi per tutti gli operatori | identity, settings | [SPEC-cash-closing.md](docs/specs/SPEC-cash-closing.md) (approvata, 2026-12-09) |
+| `sales` | Caricamento dei file "Statistiche Vendite" esportati dalla cassa (uno per giorno, senza doppioni, sostituzione su richiesta) e dashboard Vendite: incasso, scontrini, scontrino medio, pagamenti, reparti, prodotti, andamento e confronti per giorno, settimana, mese e anno; solo amministratori | identity, cash-closing | [SPEC-sales.md](docs/specs/SPEC-sales.md) (approvata, 2026-12-10) |
+| `statistics` | Pagina Statistiche (`/statistiche`): chiusure di cassa e file della cassa insieme per giorno, settimana, mese e anno; schede Panoramica, Entrate, Uscite, Prodotti con grafici Apache ECharts; quadratura chiusura/file; solo amministratori | cash-closing, sales | [SPEC-statistics.md](docs/specs/SPEC-statistics.md) (in revisione, 2026-12-11) |
 
 **Ordine di costruzione**: platform → identity → settings, customers, rewards → card-input → cards → ledger
 → export → *checkpoint di lancio (50 card)* → tablet-kiosk → operators (aggiunto il 2026-11-22, decisione in
-`brain/DECISIONS.md`) → customers-v2 (delta del 2026-11-23) → cash-closing (2026-12-09).
+`brain/DECISIONS.md`) → customers-v2 (delta del 2026-11-23) → cash-closing (2026-12-09) → sales (2026-12-10) → statistics (2026-12-11).
 
 **Checkpoint di lancio** (non è un modulo): testo privacy approvato dal consulente, amministratori creati in
 produzione, card stampate e provate su telefono.

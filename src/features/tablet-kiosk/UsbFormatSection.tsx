@@ -12,7 +12,7 @@ import styles from './UsbFormatSection.module.css';
 /**
  * "LETTORE CARD" of /impostazioni (SPEC-tablet-kiosk, point 9; Open Questions 14, no wireframe):
  * only on the till tablet with an administrator at the till, between GESTIONE and ESPORTA DATI
- * (docs/specs/cross-review.md §1, item 5). It says how the USB reader types a card uid; the card
+ * (docs/specs/cross-review.md §1, item 6). It says how the USB reader types a card uid; the card
  * reader session reads the saved format from the settings, so it applies from the next read.
  * The admin check stays on the server (app.update_settings, `is_admin()` extended to the cashier).
  */

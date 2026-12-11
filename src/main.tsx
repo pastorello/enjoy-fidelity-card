@@ -9,6 +9,8 @@ import { CardReaderProvider } from './features/card-input/CardReaderProvider';
 import { CardsServiceProvider } from './features/cards/CardsServiceProvider';
 import { CashServiceProvider } from './features/cash-closing/CashServiceProvider';
 import { supabaseCashService } from './features/cash-closing/supabaseCashService';
+import { SalesServiceProvider } from './features/sales/SalesServiceProvider';
+import { supabaseSalesService } from './features/sales/supabaseSalesService';
 import { supabaseCardsService } from './features/cards/supabaseCardsService';
 import { CustomerServiceProvider } from './features/customers/CustomerServiceProvider';
 import { supabaseCustomerService } from './features/customers/supabaseCustomerService';
@@ -65,9 +67,11 @@ createRoot(container).render(
                   <KioskServiceProvider service={supabaseKioskService}>
                     <OperatorsServiceProvider service={supabaseOperatorsService}>
                       <CashServiceProvider service={supabaseCashService}>
-                        <CardReaderProvider reader={cardReader}>
-                          <RouterProvider router={router} />
-                        </CardReaderProvider>
+                        <SalesServiceProvider service={supabaseSalesService}>
+                          <CardReaderProvider reader={cardReader}>
+                            <RouterProvider router={router} />
+                          </CardReaderProvider>
+                        </SalesServiceProvider>
                       </CashServiceProvider>
                     </OperatorsServiceProvider>
                   </KioskServiceProvider>

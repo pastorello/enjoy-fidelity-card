@@ -143,6 +143,35 @@ export function createFakeCashService(options: Options = {}) {
       return Promise.resolve(dayView(day));
     },
 
+    getRange(from, to) {
+      if (state.offline) return Promise.reject(new Error('offline'));
+      const before = addDays(from, -1);
+      const inRange = (day: string) => day >= before && day <= to;
+      const stored = [...days.keys()].toSorted();
+      return Promise.resolve({
+        from,
+        to,
+        first: stored[0] ?? null,
+        last: stored.at(-1) ?? null,
+        days: [...days.entries()]
+          .filter(([day]) => inRange(day))
+          .toSorted(([a], [b]) => a.localeCompare(b))
+          .map(([day, values]) => ({ day, ...values })),
+        expenses: [...expenses.values()]
+          .filter((e) => inRange(e.day) && !e.removed)
+          .toSorted((a, b) => a.day.localeCompare(b.day) || a.order - b.order)
+          .map(({ day, entityId, description, amountCents }) => ({
+            day,
+            entityId,
+            description,
+            amountCents,
+          })),
+        entities: [...entities.values()].toSorted((a, b) =>
+          a.kind === b.kind ? 0 : a.kind === 'supplier' ? -1 : 1,
+        ),
+      });
+    },
+
     getMonth(month) {
       if (state.offline) return Promise.reject(new Error('offline'));
       const first = `${month}-01`;

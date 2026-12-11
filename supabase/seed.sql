@@ -163,3 +163,20 @@ from (select id from app.operators where name = 'Admin Prova') as admin;
 insert into app.cash_operations (operation_id, kind, target, operator_id)
 select 'ce200000-0000-4000-8000-000000000001'::uuid, 'set_day_value', '1970-01-01:fund', admin.id
 from (select id from app.operators where name = 'Admin Prova') as admin;
+
+-- One fake sales report far in the past (1970, a day no test writes), so every sales table has a
+-- row: the access tests read 0 rows as "hidden", never as "empty" (SPEC-sales).
+insert into app.sales_days (day, total_cents, orders, report_hash, file_name, uploaded_by)
+select date '1970-01-01', 1000, 2, 'seed', 'seed.xls', admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;
+insert into app.sales_departments (day, level, name, revenue_cents, items, orders)
+values (date '1970-01-01', 'department', 'REPARTO PROVA', 1000, 3, 2);
+insert into app.sales_payments (day, method, transactions, total_cents)
+values (date '1970-01-01', 'CONTANTI PROVA', 2, 1000);
+insert into app.sales_channels (day, name, orders, revenue_cents)
+values (date '1970-01-01', 'Banco', 2, 1000);
+insert into app.sales_products (day, position, name, quantity, revenue_cents)
+values (date '1970-01-01', 1, 'PRODOTTO PROVA', 3, 1000);
+insert into app.sales_uploads (day, status, report_hash, file_name, operator_id)
+select date '1970-01-01', 'created', 'seed', 'seed.xls', admin.id
+from (select id from app.operators where name = 'Admin Prova') as admin;
