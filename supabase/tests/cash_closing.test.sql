@@ -2,7 +2,7 @@
 -- (SPEC-cash-closing.md). Every active operator has the same rights. Fake data only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(66);
+select plan(67);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-c500-000000000001', 'cash.admin@example.com'),
@@ -182,10 +182,13 @@ select throws_ok(
     'fund', 1)$$,
   'EK004', null,
   'an operation_id used for another value is refused');
-select throws_ok(
+select lives_ok(
   $$select app.set_cash_day_value(gen_random_uuid(), (now() at time zone 'Europe/Rome')::date + 1, 'fund', 100)$$,
+  'tomorrow can be written (the next morning''s Fondo, set the evening before)');
+select throws_ok(
+  $$select app.set_cash_day_value(gen_random_uuid(), (now() at time zone 'Europe/Rome')::date + 2, 'fund', 100)$$,
   'EK001', null,
-  'a future day is refused');
+  'a day after tomorrow is refused');
 select throws_ok(
   $$select app.set_cash_day_value(gen_random_uuid(), (now() at time zone 'Europe/Rome')::date - 1, 'totale', 100)$$,
   '22023', null,
@@ -255,9 +258,9 @@ select throws_ok(
   '23514', null,
   'an expense of 0 cents is refused');
 select throws_ok(
-  $$select app.add_cash_expense(gen_random_uuid(), (now() at time zone 'Europe/Rome')::date + 1, null, 'Domani', 100)$$,
+  $$select app.add_cash_expense(gen_random_uuid(), (now() at time zone 'Europe/Rome')::date + 2, null, 'Dopodomani', 100)$$,
   'EK001', null,
-  'an expense on a future day is refused');
+  'an expense after tomorrow is refused');
 
 -- An admin corrects the operator's expense the day after: the history shows who and when.
 select set_config('request.jwt.claims',
@@ -359,7 +362,7 @@ select is(
   (select count(*)::int from app.cash_operations c
    join app.operators o on o.id = c.operator_id
    where o.name in ('Admin Chiusura', 'Operatore Chiusura')),
-  10,
+  11,
   'every applied operation is recorded once'
 );
 

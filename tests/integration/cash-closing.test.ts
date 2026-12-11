@@ -6,7 +6,7 @@ import { supabaseCashService as service } from '../../src/features/cash-closing/
 import { localSupabase, memoryClient, runSql } from './localSupabase';
 
 // The cash closing service against the local stack (SPEC-cash-closing): an operator who is not an
-// admin does everything, a resend is recognised, a future day is refused, the history keeps who.
+// admin does everything, a resend is recognised, a day after tomorrow is refused, the history keeps who.
 
 const current = vi.hoisted(() => ({ client: undefined as SupabaseClient | undefined }));
 vi.mock('../../src/lib/supabase', () => ({
@@ -130,9 +130,9 @@ describe('an operator (not an admin)', () => {
     ).toBe('1');
   });
 
-  it('cannot record a future day', async () => {
+  it('cannot record a day after tomorrow', async () => {
     await expect(
-      service.setDayValue(randomUUID(), addDays(romeToday(), 1), 'fund', 100),
+      service.setDayValue(randomUUID(), addDays(romeToday(), 2), 'fund', 100),
     ).resolves.toEqual({ ok: false, error: 'future-day' });
   });
 

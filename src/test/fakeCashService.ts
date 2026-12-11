@@ -17,7 +17,7 @@ type StoredExpense = CashExpense & { day: string; removed: boolean; order: numbe
 type Options = {
   /** The entities at the start; the fake suppliers and people of the seed by default. */
   entities?: CashEntity[];
-  /** Today's day in Rome, for the future-day check (default: the real today). */
+  /** Today's day in Rome; days after tomorrow are refused (default: the real today). */
   today?: string;
   /** Who the history names as the author. */
   operatorName?: string;
@@ -199,7 +199,7 @@ export function createFakeCashService(options: Options = {}) {
     },
 
     setDayValue(operationId, day, field, cents) {
-      if (day > today) {
+      if (day > addDays(today, 1)) {
         calls.push({ method: 'setDayValue', args: [operationId, day, field, cents] });
         return Promise.resolve(fail('future-day'));
       }
@@ -232,7 +232,7 @@ export function createFakeCashService(options: Options = {}) {
       day,
       { entityId, description, amountCents },
     ): Promise<CashDayWriteResult> {
-      if (day > today) {
+      if (day > addDays(today, 1)) {
         calls.push({ method: 'addExpense', args: [operationId, day] });
         return Promise.resolve(fail('future-day'));
       }

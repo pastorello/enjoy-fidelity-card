@@ -25,7 +25,8 @@ qualcuno corregge Quiris a 40,00 e lo storico mostra chi l'ha cambiato e quando.
 
 1. **Voce "Chiusura cassa"** nel menu dell'app, per tutti i ruoli.
 2. **Pagina del giorno** `/cassa-giorno/:data` (predefinita: oggi, data di calendario Europe/Rome; frecce
-   per il giorno prima e dopo e un selettore di data):
+   per il giorno prima e dopo e un selettore di data; si apre e si scrive fino a **domani**, così la sera,
+   alla chiusura, si imposta già il Fondo della mattina dopo):
    - **Valori del giorno**: Fondo (il contante trovato in cassa all'apertura, la mattina), Corrispettivi
      (il totale del giorno che esce dalla chiusura del registratore di cassa), Carte (totale dei POS), con lo stesso tastierino a centesimi delle spese
      (1-2-5-0 = 12,50 €);
@@ -81,4 +82,5 @@ qualcuno corregge Quiris a 40,00 e lo storico mostra chi l'ha cambiato e quando.
    Entrate B la calcola l'app con la formula del foglio (da confermare all'incontro con il titolare).
 3. Da rivedere insieme al titolare all'incontro di persona: le formule del foglio, una per una.
 4. ~~Dati passati~~: deciso il 2026-12-09, nessuna importazione; si parte da zero.
-5. Si può inserire una chiusura per un **giorno futuro**? (Si assume di no; i giorni passati sì.)
+5. ~~Giorno futuro~~: deciso il 2026-12-11, si può scrivere al massimo **domani** (il Fondo dell'apertura
+   si imposta la sera prima); dopodomani e oltre no (EK001). I giorni passati sì.

@@ -28,6 +28,14 @@ export function romeToday(now: Date = new Date()): string {
   return `${part('year')}-${part('month')}-${part('day')}`;
 }
 
+/**
+ * The last day a closing can be written: tomorrow in Rome, so the staff can set the next morning's
+ * Fondo at the evening closing (owner's request of 2026-12-11, at most one day ahead).
+ */
+export function lastCashDay(now: Date = new Date()): string {
+  return addDays(romeToday(now), 1);
+}
+
 /** Whether `value` is a real calendar day written as YYYY-MM-DD. */
 export function isDay(value: string): boolean {
   if (!DAY.test(value)) return false;

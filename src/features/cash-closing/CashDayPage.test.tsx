@@ -84,11 +84,25 @@ describe('Chiusura cassa: the day page', () => {
     await userEvent.click(await screen.findByRole('link', { name: 'Chiusura cassa' }));
     await waitFor(() => expect(router.state.location.pathname).toBe(`/cassa-giorno/${TODAY}`));
     expect(await screen.findByRole('heading', { level: 1, name: 'Chiusura cassa' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Giorno dopo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Giorno dopo' })).toBeEnabled();
   });
 
-  it('never opens a future day or something that is not a day', async () => {
-    const { router } = open(`/cassa-giorno/${addDays(TODAY, 1)}`);
+  it("opens tomorrow, to set the next morning's Fondo the evening before", async () => {
+    const tomorrow = addDays(TODAY, 1);
+    const { router, cash } = open(`/cassa-giorno/${TODAY}`);
+    await userEvent.click(await screen.findByRole('button', { name: 'Giorno dopo' }));
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/cassa-giorno/${tomorrow}`));
+    expect(screen.getByRole('button', { name: 'Giorno dopo' })).toBeDisabled();
+
+    await setValue('Fondo', '194000');
+    expect(await screen.findByRole('button', { name: /^Fondo/ })).toHaveTextContent('1.940,00');
+    expect(
+      cash.calls.some((call) => call.method === 'setDayValue' && call.args[1] === tomorrow),
+    ).toBe(true);
+  });
+
+  it('never opens a day after tomorrow or something that is not a day', async () => {
+    const { router } = open(`/cassa-giorno/${addDays(TODAY, 2)}`);
     await waitFor(() => expect(router.state.location.pathname).toBe(`/cassa-giorno/${TODAY}`));
     await router.navigate('/cassa-giorno/2026-02-30');
     await waitFor(() => expect(router.state.location.pathname).toBe(`/cassa-giorno/${TODAY}`));
