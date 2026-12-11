@@ -114,3 +114,14 @@
 .footer[data-tone='raised'] {
   background: var(--color-surface-raised);
 }
+
+/* A centred column on wide screens: the padding grows so the content is at most 640 px wide,
+   while the footer's background still spans the window. On the phone the padding stays space-3. */
+.shell[data-width='narrow'] {
+  --shell-column: 640px;
+}
+
+.shell[data-width='narrow'] .main,
+.shell[data-width='narrow'] .footer {
+  padding-inline: max(var(--space-3), calc((100% - var(--shell-column)) / 2));
+}

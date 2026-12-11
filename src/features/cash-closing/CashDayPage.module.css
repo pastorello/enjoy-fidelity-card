@@ -181,11 +181,15 @@
   color: var(--color-ink-muted);
 }
 
-/* The editor: the screen's footer, on the raised surface. */
+/* The editor: the screen's footer, on the raised surface. On a wide screen it stays a compact
+   column, so the keypad keys do not grow with the window. */
 .editor {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
 }
 
 .editorTitle {
@@ -250,6 +254,48 @@
   font-weight: var(--type-title-weight);
   font-variant-numeric: lining-nums tabular-nums;
   overflow-wrap: anywhere;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  color: var(--color-ink-muted);
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line-height);
+  color: var(--color-ink-muted);
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-line-height);
+  color: var(--color-ink);
+}
+
+.kind input {
+  width: var(--icon);
+  height: var(--icon);
+  margin: 0;
+  accent-color: var(--color-enjoy-green);
 }
 
 .message {

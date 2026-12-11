@@ -193,4 +193,57 @@ describe('Chiusura cassa: the day page', () => {
     expect(screen.getByRole('group', { name: 'Fornitori' })).toBeInTheDocument();
     expect(screen.getByRole('group', { name: 'Persone del bar' })).toBeInTheDocument();
   });
+
+  it('creates a person from + Spesa and records the expense to it in one Salva', async () => {
+    const { cash } = open(`/cassa-giorno/${TODAY}`);
+    await screen.findByRole('button', { name: /^Fondo/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Spesa' }));
+    await screen.findByRole('option', { name: 'Forno Prova' });
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'A chi' }),
+      '+ Nuovo fornitore o persona',
+    );
+    await type('1500');
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(screen.getByText('Scrivi il nome del fornitore.')).toBeInTheDocument();
+    expect(cash.calls).toHaveLength(0);
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Persona del bar' }));
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nome' }), 'Barista Due');
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }));
+    await screen.findByRole('button', { name: /^Barista Due/ });
+    expect(cash.calls.map((call) => call.method)).toEqual(['createEntity', 'addExpense']);
+    expect(cash.calls[0]?.args[0]).toMatchObject({ kind: 'person', name: 'Barista Due' });
+    expect(screen.getByText('Spesa aggiunta: Barista Due 15,00 €')).toBeInTheDocument();
+
+    // From now on it is offered like the others, among the people of the bar.
+    await userEvent.click(screen.getByRole('button', { name: 'Spesa' }));
+    const people = await screen.findByRole('group', { name: 'Persone del bar' });
+    expect(within(people).getByRole('option', { name: 'Barista Due' })).toBeInTheDocument();
+  });
+
+  it('refuses a name already taken and creates nothing', async () => {
+    const { cash } = open(`/cassa-giorno/${TODAY}`);
+    await screen.findByRole('button', { name: /^Fondo/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Spesa' }));
+    await screen.findByRole('option', { name: 'Forno Prova' });
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'A chi' }),
+      '+ Nuovo fornitore o persona',
+    );
+    await userEvent.type(screen.getByRole('textbox', { name: 'Nome' }), 'forno prova');
+    await type('700');
+    await userEvent.click(screen.getByRole('button', { name: 'Salva' }));
+    expect(await screen.findByText('Esiste già una voce con questo nome.')).toBeInTheDocument();
+    expect(cash.calls.map((call) => call.method)).toEqual(['createEntity']);
+  });
+
+  it('points to the new-entity choice when there is no supplier or person yet', async () => {
+    open(`/cassa-giorno/${TODAY}`, createFakeCashService({ entities: [] }));
+    await screen.findByRole('button', { name: /^Fondo/ });
+    await userEvent.click(screen.getByRole('button', { name: 'Spesa' }));
+    expect(
+      await screen.findByText(/Non c’è ancora nessun fornitore né persona/),
+    ).toBeInTheDocument();
+  });
 });

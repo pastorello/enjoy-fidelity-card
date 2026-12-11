@@ -194,6 +194,7 @@ export function CashEntitiesPage() {
 
   return (
     <AppShell
+      width="narrow"
       title={TITLE}
       backTo="/impostazioni"
       headingRef={heading}

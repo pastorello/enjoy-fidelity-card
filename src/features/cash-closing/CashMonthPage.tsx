@@ -99,6 +99,7 @@ function MonthScreen({ month, current }: { month: string; current: string }) {
 
   return (
     <AppShell
+      width="narrow"
       title={TITLE}
       backTo={`/cassa-giorno/${month === current ? romeToday() : `${month}-01`}`}
       headingRef={heading}
