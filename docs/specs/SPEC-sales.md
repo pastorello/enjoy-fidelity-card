@@ -33,10 +33,10 @@ conta tutti i caffè, decaffeinati e no.
 
 ## Cosa include
 
-1. **Accesso** (solo amministratori): icona **Vendite** nell'intestazione della home, accanto a "Chiusura
-   cassa", e Impostazioni → sezione **VENDITE** con "Dashboard vendite" (`/vendite`) e "Carica file della
-   cassa" (`/vendite/carica`).
-2. **Caricamento** `/vendite/carica`: si scelgono uno o più file (.xls/.xlsx); l'app li legge sul telefono
+1. **Accesso** (solo amministratori): dal 2026-12-11 dalla pagina **Statistiche**
+   ([SPEC-statistics.md](SPEC-statistics.md)): icona in home e Impostazioni → **STATISTICHE**, con "Carica
+   file della cassa" (`/statistiche/carica`).
+2. **Caricamento** `/statistiche/carica`: si scelgono uno o più file (.xls/.xlsx); l'app li legge sul telefono
    (lettore .xlsx interno, senza librerie esterne) e li salva uno alla volta:
    - giorno nuovo → «Caricato»;
    - stesso file (stesso contenuto) di un giorno già salvato → «Già caricato, identico»: nulla cambia;
@@ -44,7 +44,8 @@ conta tutti i caffè, decaffeinati e no.
      esportato a metà giornata e poi quello di chiusura);
    - file non riconosciuto, di più giorni o di un giorno futuro → messaggio chiaro, nulla salvato.
    Sotto: i giorni mancanti negli ultimi 30 e gli ultimi 10 caricati, con chi li ha caricati.
-3. **Dashboard** `/vendite?vista=giorno|settimana|mese|anno&data=AAAA-MM-GG` (predefinita: l'ultimo giorno
+3. **Dashboard** (sostituita il 2026-12-11 dalla pagina Statistiche, [SPEC-statistics.md](SPEC-statistics.md),
+   che ne riprende i contenuti con Apache ECharts): `/vendite?vista=giorno|settimana|mese|anno&data=AAAA-MM-GG` (predefinita: l'ultimo giorno
    caricato), con frecce per il periodo prima e dopo:
    - **Riquadri**: Incasso, Scontrini, Scontrino medio, Pagato con carta (%), con la variazione rispetto allo
      stesso giorno della settimana prima (vista giorno) o al periodo prima (sulla media al giorno, così un
@@ -79,7 +80,7 @@ conta tutti i caffè, decaffeinati e no.
 
 - Collegamento diretto alla cassa (il file si carica a mano).
 - Analisi per fascia oraria (il file non ha orari).
-- Confronto automatico con la Chiusura cassa (Corrispettivi contro Vendite totali): possibile seguito.
+- Confronto automatico con la Chiusura cassa: fatto nella pagina Statistiche (Quadratura con la cassa).
 
 ## Decisioni del titolare (2026-12-10)
 

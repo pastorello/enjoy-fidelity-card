@@ -89,7 +89,7 @@ const CARD_PANEL_READING = 'Lettura della card…';
 const CASH_ACTION = { label: 'Chiusura cassa', icon: 'receipt', to: '/cassa-giorno' } as const;
 
 /** The way to the sales dashboard (SPEC-sales point 1), for administrators only. */
-const SALES_ACTION = { label: 'Vendite', icon: 'chart-column', to: '/vendite' } as const;
+const SALES_ACTION = { label: 'Statistiche', icon: 'chart-column', to: '/statistiche' } as const;
 
 /**
  * Home "Cerca cliente": card panel, search by name or email, CLIENTI, "Nuovo cliente". CLIENTI

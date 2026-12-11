@@ -4,7 +4,6 @@ import { InactiveCardPage } from '../features/cards/InactiveCardPage';
 import { CashDayPage } from '../features/cash-closing/CashDayPage';
 import { CashEntitiesPage } from '../features/cash-closing/CashEntitiesPage';
 import { CashMonthPage } from '../features/cash-closing/CashMonthPage';
-import { SalesDashboardPage } from '../features/sales/SalesDashboardPage';
 import { SalesUploadPage } from '../features/sales/SalesUploadPage';
 import { EditCustomerPage } from '../features/customers/EditCustomerPage';
 import { CustomerPage } from '../features/customers/CustomerPage';
@@ -83,9 +82,17 @@ export const routes: RouteObject[] = [
               { path: 'cassa-giorno/:data', Component: CashDayPage },
               { path: 'cassa-mese/:mese', Component: CashMonthPage },
               { path: 'impostazioni/voci-cassa', Component: CashEntitiesPage },
-              // Vendite (SPEC-sales): the till's daily reports and their dashboard, every operator.
-              { path: 'vendite', Component: SalesDashboardPage },
-              { path: 'vendite/carica', Component: SalesUploadPage },
+              // Statistiche (SPEC-statistics, SPEC-sales): administrators only, checked by the
+              // pages and by the server. Its own chunk, so ECharts never reaches the other screens.
+              {
+                path: 'statistiche',
+                HydrateFallback: () => null,
+                lazy: async () => {
+                  const { StatisticsPage } = await import('../features/statistics/StatisticsPage');
+                  return { Component: StatisticsPage };
+                },
+              },
+              { path: 'statistiche/carica', Component: SalesUploadPage },
             ],
           },
         ],

@@ -84,7 +84,7 @@ describe('settings page', () => {
     const management = screen.getByRole('region', { name: 'GESTIONE' });
     const note = screen.getByText(/li gestiscono gli amministratori\.$/);
     // account box · PUNTI (settings) · ACCOUNT (identity-password) · GESTIONE with only
-    // "Fornitori e persone" (cash-closing) · final note (settings); VENDITE is for admins only
+    // "Fornitori e persone" (cash-closing) · final note (settings); STATISTICHE is for admins only
     expect(Array.from(screen.getByRole('main').children)).toEqual([
       account,
       points,
@@ -100,10 +100,10 @@ describe('settings page', () => {
     const points = screen.getByRole('region', { name: 'PUNTI E CONTROLLI' });
     const accountSection = screen.getByRole('region', { name: 'ACCOUNT' });
     const management = screen.getByRole('region', { name: 'GESTIONE' });
-    const sales = screen.getByRole('region', { name: 'VENDITE' });
+    const sales = screen.getByRole('region', { name: 'STATISTICHE' });
     const exportSection = screen.getByRole('region', { name: 'ESPORTA DATI' });
     // account box · PUNTI E CONTROLLI (settings) · ACCOUNT (identity-password) · GESTIONE
-    // (rewards) · VENDITE (sales) · ESPORTA DATI (export); no final note
+    // (rewards) · STATISTICHE (sales) · ESPORTA DATI (export); no final note
     expect(Array.from(screen.getByRole('main').children)).toEqual([
       account,
       points,
@@ -195,8 +195,8 @@ describe('settings page on the till tablet', () => {
     const account = await screen.findByRole('region', { name: 'Account' });
     const points = screen.getByRole('region', { name: 'PUNTI E CONTROLLI' });
     const management = screen.getByRole('region', { name: 'GESTIONE' });
-    const sales = screen.getByRole('region', { name: 'VENDITE' });
-    // LETTORE CARD sits between VENDITE and ESPORTA DATI (cross-review §1, item 6).
+    const sales = screen.getByRole('region', { name: 'STATISTICHE' });
+    // LETTORE CARD sits between STATISTICHE and ESPORTA DATI (cross-review §1, item 6).
     const reader = screen.getByRole('region', { name: 'LETTORE CARD' });
     const exportSection = screen.getByRole('region', { name: 'ESPORTA DATI' });
     expect(Array.from(screen.getByRole('main').children)).toEqual([

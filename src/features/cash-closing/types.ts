@@ -71,6 +71,21 @@ export type CashMonth = {
   entities: CashEntity[];
 };
 
+/**
+ * The closings of `from`..`to` plus the day before `from` (Entrate B of the first day), for the
+ * Statistiche page (SPEC-statistics); `first` and `last` are the first and last day with a
+ * closing overall, null when there is none. Administrators only.
+ */
+export type CashRange = {
+  from: string;
+  to: string;
+  first: string | null;
+  last: string | null;
+  days: CashMonthDay[];
+  expenses: CashMonthExpense[];
+  entities: CashEntity[];
+};
+
 /** A refusal of the server, no answer at all, or anything else. */
 export type CashWriteError =
   | 'forbidden'
@@ -98,6 +113,8 @@ export type CashEntityWriteResult =
 export type CashService = {
   getDay(day: string): Promise<CashDay>;
   getMonth(month: string): Promise<CashMonth>;
+  /** At most 400 days; administrators only (the server refuses anyone else). */
+  getRange(from: string, to: string): Promise<CashRange>;
   setDayValue(
     operationId: string,
     day: string,

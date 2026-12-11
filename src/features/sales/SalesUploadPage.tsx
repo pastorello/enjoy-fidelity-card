@@ -186,7 +186,7 @@ function RecentDays({ range, today }: { range: SalesRange; today: string }) {
           <ul className={styles.recent}>
             {recent.map((day) => (
               <li key={day.day}>
-                <Link to={`/vendite?vista=giorno&data=${day.day}`} className={styles.recentRow}>
+                <Link to={`/statistiche?vista=giorno&data=${day.day}`} className={styles.recentRow}>
                   <span className={styles.recentText}>
                     <span>{formatDayLong(day.day)}</span>
                     <span className={styles.recentWho}>Caricato da {day.uploadedBy}</span>
@@ -204,7 +204,7 @@ function RecentDays({ range, today }: { range: SalesRange; today: string }) {
 }
 
 /**
- * Carica vendite (`/vendite/carica`, SPEC-sales point 2): one or more "Statistiche Vendite" files
+ * Carica vendite (`/statistiche/carica`, SPEC-sales point 2): one or more "Statistiche Vendite" files
  * exported from the till, read on the phone and saved one day each. The same file again is
  * recognised and changes nothing; a different file for a stored day asks before replacing it.
  * Administrators only (owner decision 2026-12-10).
@@ -297,7 +297,7 @@ function SalesUpload() {
   }
 
   return (
-    <AppShell title={TITLE} backTo="/vendite">
+    <AppShell title={TITLE} backTo="/statistiche">
       <p className={styles.intro}>
         Dalla cassa esporta le <strong>Statistiche Vendite</strong> di un giorno (file .xls) e
         sceglile qui. Puoi caricarne più di una insieme; un file già caricato non crea doppioni.

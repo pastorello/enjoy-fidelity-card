@@ -9,7 +9,7 @@ export type PeriodKind = 'day' | 'week' | 'month' | 'year';
 
 export type Period = { kind: PeriodKind; from: string; to: string };
 
-function weekday(day: string): number {
+export function weekday(day: string): number {
   // 0 = Monday … 6 = Sunday.
   return (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
 }

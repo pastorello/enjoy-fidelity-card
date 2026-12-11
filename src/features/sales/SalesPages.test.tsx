@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { buildXlsx, fakeReportRows } from '../../test/buildXlsx';
@@ -74,24 +74,18 @@ async function excelFile(rows: (string | number | null)[][], name = 'statistiche
   return new File([new Uint8Array(bytes)], name, { type: 'application/vnd.ms-excel' });
 }
 
-describe('Vendite for administrators only', () => {
-  it('shows an operator the lock instead of the dashboard', async () => {
-    open('/vendite', undefined, 'operator');
-    expect(await screen.findByText('Solo per gli amministratori')).toBeInTheDocument();
-    expect(screen.getByText('Le vendite le vedono gli amministratori.')).toBeInTheDocument();
-  });
-
+describe('Carica vendite for administrators only', () => {
   it('locks the upload page for an operator', async () => {
-    open('/vendite/carica', undefined, 'operator');
+    open('/statistiche/carica', undefined, 'operator');
     expect(await screen.findByText('Solo per gli amministratori')).toBeInTheDocument();
     expect(screen.queryByLabelText('Scegli i file della cassa')).not.toBeInTheDocument();
   });
 
-  it('gives an administrator the shortcut in the home header; an operator has none', async () => {
+  it('gives an administrator the Statistiche shortcut in the home header; an operator has none', async () => {
     open('/');
-    expect(await screen.findByRole('link', { name: 'Vendite' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Statistiche' })).toHaveAttribute(
       'href',
-      '/vendite',
+      '/statistiche',
     );
     expect(screen.getByRole('link', { name: 'Chiusura cassa' })).toBeInTheDocument();
   });
@@ -99,80 +93,14 @@ describe('Vendite for administrators only', () => {
   it('keeps the home header of an operator as it was', async () => {
     open('/', undefined, 'operator');
     expect(await screen.findByRole('link', { name: 'Chiusura cassa' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Vendite' })).not.toBeInTheDocument();
-  });
-});
-
-describe('Dashboard vendite', () => {
-  it('without any report asks for the till file', async () => {
-    open('/vendite');
-    expect(await screen.findByText('Ancora nessun file')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Carica file della cassa' })).toHaveAttribute(
-      'href',
-      '/vendite/carica',
-    );
-  });
-
-  it('opens on the last day with a report, compared with the same weekday a week before', async () => {
-    const sales = createFakeSalesService({
-      today: '2026-12-10',
-      reports: [report('2026-11-18', 20_000, 50), report('2026-11-25', 30_000, 60)],
-    });
-    open('/vendite', sales);
-
-    expect(
-      await screen.findByRole('heading', { name: 'mercoledì 25 novembre 2026' }),
-    ).toBeInTheDocument();
-    const label = await screen.findByText('Incasso', { selector: 'dt' });
-    const tile = label.closest('div');
-    if (!tile) throw new Error('no tile');
-    expect(within(tile).getByText('300,00 €')).toBeInTheDocument();
-    expect(within(tile).getByText(/\+50%/)).toBeInTheDocument();
-    expect(
-      screen.getByText('Scontrino medio', { selector: 'dt' }).closest('div'),
-    ).toHaveTextContent('5,00 €');
-    expect(screen.getByRole('list', { name: 'Incasso per reparto' })).toHaveTextContent(
-      'CAFFETTERIA',
-    );
-    expect(screen.getByRole('list', { name: 'Prodotti più venduti' })).toHaveTextContent(
-      'ESPRESSO / PROVA',
-    );
-    // The chart's columns carry their values for a screen reader.
-    expect(screen.getByRole('button', { name: /^mer 25 nov: 300,00\s€$/ })).toBeInTheDocument();
-  });
-
-  it('switches to the month and moves between periods', async () => {
-    const sales = createFakeSalesService({
-      today: '2026-12-10',
-      reports: [report('2026-10-30', 10_000, 20), report('2026-11-25', 30_000, 60)],
-    });
-    open('/vendite', sales);
-    await screen.findByRole('heading', { name: 'mercoledì 25 novembre 2026' });
-
-    await userEvent.click(screen.getByRole('button', { name: 'Mese' }));
-    expect(await screen.findByRole('heading', { name: 'novembre 2026' })).toBeInTheDocument();
-    expect(await screen.findByText('Dati di 1 giorno su 30', { exact: false })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Periodo dopo' })).toBeDisabled();
-
-    await userEvent.click(screen.getByRole('button', { name: 'Periodo prima' }));
-    expect(await screen.findByRole('heading', { name: 'ottobre 2026' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Periodo prima' })).toBeDisabled();
-  });
-
-  it('says when a period has no report', async () => {
-    const sales = createFakeSalesService({
-      today: '2026-12-10',
-      reports: [report('2026-11-25', 30_000, 60)],
-    });
-    open('/vendite?vista=giorno&data=2026-11-24', sales);
-    expect(await screen.findByText('Nessun file per questo periodo')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Statistiche' })).not.toBeInTheDocument();
   });
 });
 
 describe('Carica vendite', () => {
   it('reads the till file, saves it once and asks before replacing a different one', async () => {
     const sales = createFakeSalesService({ today: '2026-12-10' });
-    open('/vendite/carica', sales);
+    open('/statistiche/carica', sales);
     const input = await screen.findByLabelText('Scegli i file della cassa');
 
     await userEvent.upload(input, await excelFile(fakeReportRows()));
@@ -200,7 +128,7 @@ describe('Carica vendite', () => {
   });
 
   it('explains a file that is not a sales report', async () => {
-    open('/vendite/carica');
+    open('/statistiche/carica');
     const input = await screen.findByLabelText('Scegli i file della cassa');
     await userEvent.upload(
       input,
@@ -225,7 +153,7 @@ describe('Carica vendite', () => {
       today: '2026-12-10',
       reports: [report('2026-12-09', 30_000, 60)],
     });
-    open('/vendite/carica', sales);
+    open('/statistiche/carica', sales);
     await waitFor(() =>
       expect(
         screen.getByRole('link', { name: /martedì 8 dicembre 2026|mercoledì 9 dicembre 2026/ }),

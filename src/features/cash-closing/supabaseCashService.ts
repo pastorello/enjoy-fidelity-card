@@ -10,6 +10,7 @@ import type {
   CashEntityWriteResult,
   CashExpense,
   CashMonth,
+  CashRange,
   CashMonthDay,
   CashMonthExpense,
   CashPreviousDay,
@@ -194,6 +195,19 @@ export function toCashMonth(data: unknown): CashMonth {
   };
 }
 
+export function toCashRange(data: unknown): CashRange {
+  if (!isRow(data)) throw new CashLoadError('unexpected range');
+  return {
+    from: text(data, 'from'),
+    to: text(data, 'to'),
+    first: textOrNull(data, 'first'),
+    last: textOrNull(data, 'last'),
+    days: rows(data.days).map(toMonthDay),
+    expenses: rows(data.expenses).map(toMonthExpense),
+    entities: rows(data.entities).map(toEntity),
+  };
+}
+
 function writeErrorFor(error: NonNullable<Answer['error']>): CashWriteError {
   const code = error.code ?? '';
   if (!Object.hasOwn(CASH_ERRCODES, code)) return 'unknown';
@@ -267,6 +281,10 @@ export const supabaseCashService: CashService = {
 
   getMonth(month) {
     return read('get_cash_month', { p_month: `${month}-01` }, toCashMonth);
+  },
+
+  getRange(from, to) {
+    return read('get_cash_range', { p_from: from, p_to: to }, toCashRange);
   },
 
   setDayValue(operationId, day, field, value) {

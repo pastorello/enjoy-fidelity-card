@@ -98,7 +98,7 @@ test('an administrator changes the ratio and the threshold, and finds them after
 }) => {
   await openSettingsAs(page, seedAccounts.admin.email);
 
-  // Wireframe "Impostazioni": account box, PUNTI E CONTROLLI, ACCOUNT, GESTIONE, VENDITE (sales),
+  // Wireframe "Impostazioni": account box, PUNTI E CONTROLLI, ACCOUNT, GESTIONE, STATISTICHE (sales),
   // then ESPORTA DATI (cross-review §1).
   const sections = page.locator('main > section');
   await expect(sections.first()).toHaveAccessibleName('Account');
@@ -107,7 +107,7 @@ test('an administrator changes the ratio and the threshold, and finds them after
     'PUNTI E CONTROLLI',
     'ACCOUNT',
     'GESTIONE',
-    'VENDITE',
+    'STATISTICHE',
     'ESPORTA DATI',
   ]);
   await expect(page.getByText(FINAL_NOTE)).toHaveCount(0);
@@ -164,7 +164,7 @@ test('an operator sees the ratio in force, read-only, and the final note last', 
   await openSettingsAs(page, seedAccounts.operator.email);
 
   // Wireframe "Impostazioni operatore": account box, PUNTI, ACCOUNT, final note; GESTIONE with only
-  // "Fornitori e persone" since cash-closing; no VENDITE (administrators only).
+  // "Fornitori e persone" since cash-closing; no STATISTICHE (administrators only).
   const sections = page.locator('main > section');
   await expect(sections.first()).toHaveAccessibleName('Account');
   await expect(sections.first()).toContainText(seedAccounts.operator.name);

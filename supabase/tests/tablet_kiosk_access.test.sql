@@ -4,7 +4,7 @@
 -- one, every check and every author column follows the cashier. Fake data only.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(93);
+select plan(94);
 
 -- Fake Auth users. Ids are fixed so the test can impersonate them.
 insert into auth.users (id, email) values
@@ -238,6 +238,8 @@ insert into rpc_calls values
   ('import_sales_day', 'write',
    $$select app.import_sales_day('{"day":"2026-01-01"}'::jsonb, 'prova.xls', false)$$, '42501',
    'Only an admin can use the sales reports'),
+  ('get_cash_range', 'read', $$select app.get_cash_range(date '2026-01-01', date '2026-01-31')$$,
+   '42501', 'Only an admin can see the statistics'),
   ('update_settings', 'write',
    $$select app.update_settings(100, 15000, null)$$, '42501', 'Only an admin can change the settings');
 grant select on rpc_calls to authenticated;
