@@ -14,7 +14,7 @@ const ERROR_TEXT: Record<CashWriteError, string> = {
   invalid: 'Controlla i valori e riprova.',
   'name-taken': 'Esiste già una voce con questo nome.',
   'not-found': 'Non trovata: forse qualcuno l’ha appena cambiata. Riprova.',
-  'future-day': 'Non si può registrare la chiusura di un giorno futuro.',
+  'future-day': 'Si può registrare la chiusura al massimo fino a domani.',
   'entity-unavailable': 'Questa voce è stata disattivata: scegline un’altra.',
   'expense-removed': 'Questa spesa è già stata tolta.',
   conflict: 'Operazione non riuscita: riprova.',

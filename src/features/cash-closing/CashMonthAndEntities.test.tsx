@@ -70,8 +70,8 @@ describe('Riepilogo del mese', () => {
     expect(router.state.location.pathname).toBe(`/cassa-giorno/${TODAY}`);
   });
 
-  it('opens the current month for a future month', async () => {
-    const next = monthOf(addDays(`${MONTH}-28`, 10));
+  it('opens the current month for a month after the one of tomorrow', async () => {
+    const next = monthOf(addDays(`${MONTH}-28`, 40));
     const { router } = open(`/cassa-mese/${next}`);
     await waitFor(() => expect(router.state.location.pathname).toBe(`/cassa-mese/${MONTH}`));
     expect(await screen.findByText('Nessuna chiusura nel mese')).toBeInTheDocument();

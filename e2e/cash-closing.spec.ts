@@ -78,7 +78,8 @@ test('an operator records a closing, corrects it and exports the month (success 
   // The way in: the home header opens today's page.
   await page.getByRole('link', { name: 'Chiusura cassa' }).click();
   await expect(page).toHaveURL(/\/cassa-giorno\/\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByRole('button', { name: 'Giorno dopo' })).toBeDisabled();
+  // Tomorrow can be opened too (the next morning's Fondo is set the evening before).
+  await expect(page.getByRole('button', { name: 'Giorno dopo' })).toBeEnabled();
 
   await page.goto(`/cassa-giorno/${DAY}`);
   await expect(page.getByRole('button', { name: /^Fondo/ })).toContainText('Da inserire');

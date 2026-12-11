@@ -10,7 +10,7 @@ import { TextField } from '../../shared/ui/TextField';
 import { loadErrorText } from '../customers/loadErrorText';
 import { useAuth } from '../identity/AuthProvider';
 import { AmountKeypad } from '../ledger/AmountKeypad';
-import { addDays, formatDayLong, isDay, monthOf, romeToday } from './cashDates';
+import { addDays, formatDayLong, isDay, lastCashDay, monthOf, romeToday } from './cashDates';
 import { entrateB, expensesTotal, positiveTotal } from './cashTotals';
 import { cashErrorText, isRetryable, usePendingOperation } from './cashWrite';
 import { useCashService, useLoad } from './CashServiceProvider';
@@ -350,7 +350,7 @@ function DayEditor({
   );
 }
 
-function DayNavigation({ day, today }: { day: string; today: string }) {
+function DayNavigation({ day, lastDay }: { day: string; lastDay: string }) {
   const navigate = useNavigate();
   const go = (next: string) => void navigate(`/cassa-giorno/${next}`);
   return (
@@ -370,10 +370,10 @@ function DayNavigation({ day, today }: { day: string; today: string }) {
           <input
             type="date"
             value={day}
-            max={today}
+            max={lastDay}
             onChange={(event) => {
               const next = event.target.value;
-              if (isDay(next) && next <= today) go(next);
+              if (isDay(next) && next <= lastDay) go(next);
             }}
           />
         </label>
@@ -382,7 +382,7 @@ function DayNavigation({ day, today }: { day: string; today: string }) {
         type="button"
         className={styles.navButton}
         aria-label="Giorno dopo"
-        disabled={day >= today}
+        disabled={day >= lastDay}
         onClick={() => go(addDays(day, 1))}
       >
         <Icon name="chevron-right" />
@@ -582,7 +582,7 @@ function DayScreen({ day, today }: { day: string; today: string }) {
       actions={actions}
       actionsTone={editor === null ? undefined : 'raised'}
     >
-      <DayNavigation day={day} today={today} />
+      <DayNavigation day={day} lastDay={addDays(today, 1)} />
       {content}
     </AppShell>
   );
@@ -590,13 +590,14 @@ function DayScreen({ day, today }: { day: string; today: string }) {
 
 /**
  * Chiusura cassa (`/cassa-giorno/:data`, SPEC-cash-closing point 2): the day's values, its expenses,
- * the computed totals and the history. Without a day, or with one that is not a past or present
- * calendar day in Rome, it opens today.
+ * the computed totals and the history. Days up to tomorrow in Rome can be opened, so the evening
+ * closing can already set the next morning's Fondo. Without a day, or with a later one or something
+ * that is not a day, it opens today.
  */
 export function CashDayPage() {
   const { data } = useParams();
   const today = romeToday();
-  if (data === undefined || !isDay(data) || data > today) {
+  if (data === undefined || !isDay(data) || data > lastCashDay()) {
     return <Navigate to={`/cassa-giorno/${today}`} replace />;
   }
   return <DayScreen key={data} day={data} today={today} />;

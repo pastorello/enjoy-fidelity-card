@@ -7,7 +7,15 @@ import { Icon } from '../../shared/ui/Icon';
 import { StatusView } from '../../shared/ui/StatusView';
 import { loadErrorText } from '../customers/loadErrorText';
 import { useExportDownload } from '../export/ExportServiceProvider';
-import { addMonths, formatDayShort, formatMonth, isMonth, monthOf, romeToday } from './cashDates';
+import {
+  addMonths,
+  formatDayShort,
+  formatMonth,
+  isMonth,
+  lastCashDay,
+  monthOf,
+  romeToday,
+} from './cashDates';
 import { buildCashMonthCsv, cashMonthFileName } from './cashCsv';
 import { monthSummary } from './cashTotals';
 import { useCashService, useLoad } from './CashServiceProvider';
@@ -146,13 +154,13 @@ function MonthScreen({ month, current }: { month: string; current: string }) {
 
 /**
  * Riepilogo del mese (`/cassa-mese/:mese`, SPEC-cash-closing points 6 and 7): the days with a closing
- * and the month's totals, and the CSV with the columns of the sheet. A month after the current one,
- * or not a month, opens the current one.
+ * and the month's totals, and the CSV with the columns of the sheet. A month after the one of
+ * tomorrow (the last day a closing can be written), or not a month, opens the current one.
  */
 export function CashMonthPage() {
   const { mese } = useParams();
   const current = monthOf(romeToday());
-  if (mese === undefined || !isMonth(mese) || mese > current) {
+  if (mese === undefined || !isMonth(mese) || mese > monthOf(lastCashDay())) {
     return <Navigate to={`/cassa-mese/${current}`} replace />;
   }
   return <MonthScreen key={mese} month={mese} current={current} />;
